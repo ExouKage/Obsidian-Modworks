@@ -340,12 +340,12 @@
             </div>
           </div>
           <!-- Admin Workbench Mode Switcher (Build Queue vs. Catalog & Filter Studio) -->
-          <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#141417] border border-[#2A2A30] max-w-full">
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1 rounded-2xl bg-[#141417] border border-[#2A2A30] w-full sm:w-auto max-w-full">
             <button
               type="button"
               id="adminTabTicketsBtn"
               onclick="switchAdminWorkbenchTab('tickets')"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer bg-emerald-500 text-[#111113]"
+              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer bg-emerald-500 text-[#111113]"
             >
               <span>Build Queue</span>
               <span id="adminTicketsTabCount" class="px-1.5 py-0.5 rounded bg-[#111113]/20 text-[#111113]">0</span>
@@ -354,7 +354,7 @@
               type="button"
               id="adminTabCatalogBtn"
               onclick="switchAdminWorkbenchTab('catalog')"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6]"
+              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6]"
             >
               <span>Catalog &amp; Filters</span>
               <span id="adminCatalogTabCount" class="px-1.5 py-0.5 rounded bg-[#1A1A1E] text-[#A1A1AA] border border-[#2A2A30]">18</span>
