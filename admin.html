@@ -362,14 +362,6 @@
           </div>
         </div>
 
-        <button
-          type="button"
-          id="resetDemoTicketsBtn"
-          onclick="resetDemoData()"
-          class="px-4 py-2 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] text-xs font-mono text-[#A1A1AA] hover:text-[#F4F4F6] border border-[#2A2A30] whitespace-nowrap transition-colors cursor-pointer"
-        >
-          Reset Demo Data
-        </button>
       </div>
 
       <!-- Normal User Account Switcher (Build Commissions vs. Account Settings) -->
@@ -945,9 +937,12 @@
       if (!adminState.session || adminState.session.role !== 'admin') return;
       adminState.tickets = JSON.parse(JSON.stringify(INITIAL_SEED_TICKETS));
       adminState.confirmDeleteId = null;
+      if (window.ObsidianDB && window.ObsidianDB.clearAllTickets) {
+        window.ObsidianDB.clearAllTickets();
+      }
       saveTicketsToStorage();
       renderAdminDashboard();
-      showToast('Demo workbench tickets restored (#MOD-101, #MOD-102)', 'emerald');
+      showToast('All workbench & customer orders cleared', 'emerald');
     }
 
     // ---------------------------------------------------------
@@ -1677,7 +1672,6 @@
       const catalogBtn = document.getElementById('adminTabCatalogBtn');
       const ticketsCount = document.getElementById('adminTicketsTabCount');
       const catalogCount = document.getElementById('adminCatalogTabCount');
-      const resetTicketsBtn = document.getElementById('resetDemoTicketsBtn');
       const headingEl = document.getElementById('portalHeading');
       const subheadingEl = document.getElementById('portalSubheading');
 
@@ -1686,7 +1680,6 @@
       if (targetTab === 'catalog') {
         ticketsSub.classList.add('hidden');
         catalogSub.classList.remove('hidden');
-        if (resetTicketsBtn) resetTicketsBtn.classList.add('hidden');
 
         catalogBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer bg-emerald-500 text-[#111113]';
         if (catalogCount) catalogCount.className = 'px-1.5 py-0.5 rounded bg-[#111113]/20 text-[#111113]';
@@ -1701,7 +1694,6 @@
       } else {
         catalogSub.classList.add('hidden');
         ticketsSub.classList.remove('hidden');
-        if (resetTicketsBtn) resetTicketsBtn.classList.remove('hidden');
 
         ticketsBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer bg-emerald-500 text-[#111113]';
         if (ticketsCount) ticketsCount.className = 'px-1.5 py-0.5 rounded bg-[#111113]/20 text-[#111113]';
@@ -1758,6 +1750,11 @@
       if (!isAdminSession()) return;
       const ticket = adminState.tickets.find(t => t.id === ticketId);
       if (!ticket) return;
+      if (ticket.status === 'Awaiting Email Confirmation' && !ticket.confirmedAt) {
+        showToast('Cannot advance stage until customer confirms order via email.', 'amber');
+        renderAdminDashboard();
+        return;
+      }
       ticket.status = newStage;
       const history = getTicketNoteHistory(ticket);
       const stageNote = `Stage updated to ${newStage}`;
@@ -1772,6 +1769,10 @@
       if (!isAdminSession()) return;
       const ticket = adminState.tickets.find(t => t.id === ticketId);
       if (!ticket) return;
+      if (ticket.status === 'Awaiting Email Confirmation' && !ticket.confirmedAt) {
+        showToast('Cannot advance stage until customer confirms order via email.', 'amber');
+        return;
+      }
       const currentIdx = PIPELINE_STAGES.indexOf(ticket.status);
       if (currentIdx < PIPELINE_STAGES.length - 1) {
         updateTicketStage(ticketId, PIPELINE_STAGES[currentIdx + 1]);
@@ -2294,28 +2295,42 @@
                     >
                       Print Receipt
                     </button>
-                    <select
-                      aria-label="Update Build Stage"
-                      onchange="updateTicketStage('${ticket.id}', this.value)"
-                      class="px-3 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs font-mono text-[#F4F4F6] cursor-pointer"
-                    >
-                      ${PIPELINE_STAGES.map(st => `
-                        <option value="${st}" ${ticket.status === st ? 'selected' : ''}>${st}</option>
-                      `).join('')}
-                    </select>
-
-                    ${canAdvance ? `
-                      <button
-                        type="button"
-                        onclick="advanceTicketStage('${ticket.id}')"
-                        class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-xs transition-colors cursor-pointer"
+                    ${ticket.status === 'Awaiting Email Confirmation' && !ticket.confirmedAt ? `
+                      <select
+                        aria-label="Update Build Stage"
+                        disabled
+                        title="Customer must confirm order via email first"
+                        class="px-3 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] text-xs font-mono text-zinc-400 opacity-60 cursor-not-allowed"
                       >
-                        Advance Stage →
-                      </button>
-                    ` : `
-                      <span class="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono text-xs">
-                        ✓ Completed
+                        <option selected>Awaiting Email Confirmation</option>
+                      </select>
+                      <span class="px-3 py-2 rounded-xl bg-zinc-500/10 text-zinc-400 border border-zinc-500/30 font-mono text-xs">
+                        Awaiting Confirmation
                       </span>
+                    ` : `
+                      <select
+                        aria-label="Update Build Stage"
+                        onchange="updateTicketStage('${ticket.id}', this.value)"
+                        class="px-3 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs font-mono text-[#F4F4F6] cursor-pointer"
+                      >
+                        ${PIPELINE_STAGES.map(st => `
+                          <option value="${st}" ${ticket.status === st ? 'selected' : ''}>${st}</option>
+                        `).join('')}
+                      </select>
+
+                      ${canAdvance ? `
+                        <button
+                          type="button"
+                          onclick="advanceTicketStage('${ticket.id}')"
+                          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-xs transition-colors cursor-pointer"
+                        >
+                          Advance Stage →
+                        </button>
+                      ` : `
+                        <span class="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono text-xs">
+                          ✓ Completed
+                        </span>
+                      `}
                     `}
                   </div>
                 ` : (() => {

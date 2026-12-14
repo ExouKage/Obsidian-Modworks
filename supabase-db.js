@@ -354,6 +354,13 @@
     if (error) console.warn('[ObsidianDB] deleteTicket error:', error.message);
   }
 
+  async function clearAllTickets() {
+    const client = getClient();
+    if (!client) return;
+    const { error } = await client.from('tickets').delete().neq('id', '');
+    if (error) console.warn('[ObsidianDB] clearAllTickets error:', error.message);
+  }
+
   async function resendOrderConfirmation(ticket) {
     const client = getClient();
     if (!client || !ticket) return { error: 'Supabase is not connected yet.' };
@@ -513,6 +520,7 @@
     upsertTicket,
     syncAllTickets,
     deleteTicket,
+    clearAllTickets,
     resendOrderConfirmation,
     uploadTicketPhoto,
     subscribeToTickets,

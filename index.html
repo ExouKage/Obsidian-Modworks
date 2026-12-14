@@ -2344,6 +2344,11 @@
         window.ObsidianDB.subscribeToTickets(({ eventType, ticket, oldTicket }) => {
           if (eventType === 'DELETE' && oldTicket) {
             appState.tickets = appState.tickets.filter(t => t.id !== oldTicket.id);
+            if (appState.activeTrackedTicketId === oldTicket.id) {
+              appState.activeTrackedTicketId = null;
+              document.getElementById('trackResultPanel')?.classList.add('hidden');
+              showToast(`Ticket #${oldTicket.id} was deleted`, 'amber');
+            }
           } else if (ticket) {
             const idx = appState.tickets.findIndex(t => t.id === ticket.id);
             if (idx >= 0) appState.tickets[idx] = ticket;
