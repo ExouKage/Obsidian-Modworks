@@ -2311,6 +2311,15 @@
         const params = new URLSearchParams(window.location.search);
         const deepTicket = params.get('ticket');
         const deepEmail = params.get('email') || '';
+        const confirmedFlag = params.get('confirmed');
+        const confirmError = params.get('confirm_error');
+        if (confirmError) {
+          setTimeout(() => showToast(confirmError, 'amber'), 200);
+        } else if (confirmedFlag === '1' && deepTicket) {
+          setTimeout(() => showToast(`Order #${deepTicket} confirmed! Entered Parts Sourcing.`, 'emerald'), 250);
+        } else if (confirmedFlag === 'already' && deepTicket) {
+          setTimeout(() => showToast(`Order #${deepTicket} is already confirmed in queue.`, 'emerald'), 250);
+        }
         if (deepTicket) {
           setTimeout(() => trackTicketDirect(deepTicket, deepEmail), 150);
         }
