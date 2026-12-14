@@ -321,50 +321,52 @@
         </p>
       </div>
 
-      <div id="adminActionsGroup" class="flex flex-wrap items-center gap-3">
-        <!-- Live System Status Pill + Pre-Flight Popover -->
-        <div class="relative">
-          <button
-            type="button"
-            id="adminSystemStatusBadge"
-            onclick="togglePreflightPopover()"
-            title="Click to inspect live Supabase &amp; Turnstile pre-flight status"
-            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#141417] hover:bg-[#1A1A1E] border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#A1A1AA] transition-colors cursor-pointer"
-          >
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span>DB: LOCAL DEMO</span>
-          </button>
-          <div id="preflightPopover" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-4 shadow-2xl z-40 text-xs space-y-2.5">
-            <!-- Populated via JS -->
+      <div id="adminActionsGroup" class="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Live System Status Pill + Pre-Flight Popover -->
+          <div class="relative shrink-0">
+            <button
+              type="button"
+              id="adminSystemStatusBadge"
+              onclick="togglePreflightPopover()"
+              title="Click to inspect live Supabase &amp; Turnstile pre-flight status"
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#141417] hover:bg-[#1A1A1E] border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#A1A1AA] whitespace-nowrap transition-colors cursor-pointer"
+            >
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span>DB: LOCAL DEMO</span>
+            </button>
+            <div id="preflightPopover" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-4 shadow-2xl z-40 text-xs space-y-2.5">
+              <!-- Populated via JS -->
+            </div>
           </div>
-        </div>
-        <!-- Admin Workbench Mode Switcher (Build Queue vs. Catalog & Filter Studio) -->
-        <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-[#141417] border border-[#2A2A30]">
-          <button
-            type="button"
-            id="adminTabTicketsBtn"
-            onclick="switchAdminWorkbenchTab('tickets')"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer bg-emerald-500 text-[#111113]"
-          >
-            <span>Build Queue</span>
-            <span id="adminTicketsTabCount" class="px-1.5 py-0.5 rounded bg-[#111113]/20 text-[#111113]">0</span>
-          </button>
-          <button
-            type="button"
-            id="adminTabCatalogBtn"
-            onclick="switchAdminWorkbenchTab('catalog')"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6]"
-          >
-            <span>Catalog &amp; Filters</span>
-            <span id="adminCatalogTabCount" class="px-1.5 py-0.5 rounded bg-[#1A1A1E] text-[#A1A1AA] border border-[#2A2A30]">18</span>
-          </button>
+          <!-- Admin Workbench Mode Switcher (Build Queue vs. Catalog & Filter Studio) -->
+          <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-[#141417] border border-[#2A2A30] shrink-0">
+            <button
+              type="button"
+              id="adminTabTicketsBtn"
+              onclick="switchAdminWorkbenchTab('tickets')"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer bg-emerald-500 text-[#111113]"
+            >
+              <span>Build Queue</span>
+              <span id="adminTicketsTabCount" class="px-1.5 py-0.5 rounded bg-[#111113]/20 text-[#111113]">0</span>
+            </button>
+            <button
+              type="button"
+              id="adminTabCatalogBtn"
+              onclick="switchAdminWorkbenchTab('catalog')"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6]"
+            >
+              <span>Catalog &amp; Filters</span>
+              <span id="adminCatalogTabCount" class="px-1.5 py-0.5 rounded bg-[#1A1A1E] text-[#A1A1AA] border border-[#2A2A30]">18</span>
+            </button>
+          </div>
         </div>
 
         <button
           type="button"
           id="resetDemoTicketsBtn"
           onclick="resetDemoData()"
-          class="px-4 py-2.5 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] text-xs font-mono text-[#A1A1AA] hover:text-[#F4F4F6] border border-[#2A2A30] transition-colors cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] text-xs font-mono text-[#A1A1AA] hover:text-[#F4F4F6] border border-[#2A2A30] whitespace-nowrap transition-colors cursor-pointer"
         >
           Reset Demo Data
         </button>
@@ -969,13 +971,23 @@
 
 
 
+    function isRecoveryUrl() {
+      const h = window.location.hash || '';
+      const s = window.location.search || '';
+      return h.includes('type=recovery') || s.includes('type=recovery');
+    }
+
     function openPasswordRecoveryMode() {
+      adminState.isPasswordRecovery = true;
       const box = document.getElementById('passwordRecoveryBox');
       const loginForm = document.getElementById('portalLoginForm');
       const regForm = document.getElementById('portalRegisterForm');
+      const forgotBox = document.getElementById('forgotPasswordBox');
       if (loginForm) loginForm.classList.add('hidden');
       if (regForm) regForm.classList.add('hidden');
+      if (forgotBox) forgotBox.classList.add('hidden');
       if (box) box.classList.remove('hidden');
+      syncPortalView();
     }
 
     async function handlePasswordRecoverySubmit(event) {
@@ -1011,6 +1023,12 @@
         return;
       }
 
+      adminState.isPasswordRecovery = false;
+      try {
+        if (window.location.hash && (window.location.hash.includes('type=recovery') || window.location.hash.includes('access_token='))) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (e) {}
       const session = await window.ObsidianDB.getAuthSession();
       if (session) {
         persistSession(session);
@@ -1300,6 +1318,9 @@
       if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
         window.ObsidianDB.signOut();
       }
+      adminState.isPasswordRecovery = false;
+      document.getElementById('passwordRecoveryBox')?.classList.add('hidden');
+      selectAuthMode('login');
       persistSession(null);
       adminState.confirmDeleteId = null;
       adminState.confirmCustomerCancelId = null;
@@ -1315,7 +1336,7 @@
       const sessionLabel = document.getElementById('sessionUserLabel');
       const logoutBtn = document.getElementById('logoutBtn');
 
-      if (!adminState.session) {
+      if (!adminState.session || adminState.isPasswordRecovery) {
         loginGate.classList.remove('hidden');
         contentView.classList.add('hidden');
         sessionBadge.classList.add('hidden');
@@ -3239,12 +3260,15 @@
       initAuthTurnstileWidgets();
 
       if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
+        if (isRecoveryUrl()) {
+          openPasswordRecoveryMode();
+        }
         window.ObsidianDB.onPasswordRecovery(() => {
           openPasswordRecoveryMode();
         });
         window.ObsidianDB.hydrateFromSupabase().then(res => {
           if (res && res.connected) {
-            if (res.authSession) {
+            if (res.authSession && !adminState.isPasswordRecovery) {
               persistSession(res.authSession);
             }
             initTicketsStore();

@@ -106,8 +106,8 @@
           id="viewToggleBtn"
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1A1A1E] hover:bg-[#222228] text-[#F4F4F6] border border-[#2A2A30] hover:border-emerald-500/50 transition-all"
         >
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span>Log In</span>
+          <span id="viewToggleDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="viewToggleLabel">Log In</span>
           <span id="activeBuildsBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">0</span>
         </a>
       </div>
@@ -865,6 +865,8 @@
       const guestNotice = document.getElementById('guestCheckoutNotice');
       const mLabel = document.getElementById('mobileSessionLabel');
       const mDot = document.getElementById('mobileSessionDot');
+      const toggleLabel = document.getElementById('viewToggleLabel');
+      const toggleDot = document.getElementById('viewToggleDot');
 
       if (!session || !session.username) {
         if (appState._lastSessionUsername) {
@@ -878,6 +880,8 @@
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#52525B]';
         if (mLabel) mLabel.textContent = 'GUEST';
         if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full bg-[#52525B] shrink-0';
+        if (toggleLabel) toggleLabel.textContent = 'Log In';
+        if (toggleDot) toggleDot.className = 'w-2 h-2 rounded-full bg-amber-500';
         pill.classList.remove('hidden');
         if (guestNotice) guestNotice.classList.remove('hidden');
         return;
@@ -894,6 +898,8 @@
       if (dot) dot.className = dotCls;
       if (mLabel) mLabel.textContent = textVal;
       if (mDot) mDot.className = dotCls;
+      if (toggleLabel) toggleLabel.textContent = role === 'admin' ? 'Admin Page' : 'Commissions';
+      if (toggleDot) toggleDot.className = role === 'admin' ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-emerald-500';
       pill.classList.remove('hidden');
       if (guestNotice) guestNotice.classList.add('hidden');
 
@@ -2314,8 +2320,14 @@
       if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
         window.ObsidianDB.hydrateFromSupabase().then(res => {
           if (res && res.connected) {
+            if (res.authSession) {
+              safeStorage.setItem(SESSION_KEY, JSON.stringify(res.authSession));
+            } else {
+              safeStorage.removeItem(SESSION_KEY);
+            }
             initCatalogStore();
             initTicketsStore();
+            syncStorefrontSessionBadge();
             updateActiveBuildsBadge();
             renderConfigurator();
             renderQuickTrackPills();

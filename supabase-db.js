@@ -154,9 +154,26 @@
     await client.auth.signOut();
   }
 
+  const _emailCooldowns = {};
+  const EMAIL_COOLDOWN_MS = 60000;
+
+  function checkEmailCooldown(key) {
+    const now = Date.now();
+    const last = _emailCooldowns[key] || 0;
+    const waitMs = EMAIL_COOLDOWN_MS - (now - last);
+    if (waitMs > 0) {
+      const secs = Math.ceil(waitMs / 1000);
+      return `Please wait ${secs}s before sending another email.`;
+    }
+    _emailCooldowns[key] = now;
+    return null;
+  }
+
   async function resetPassword(email) {
     const client = getClient();
     if (!client) return { error: 'Supabase is not connected yet.' };
+    const cd = checkEmailCooldown('reset:' + String(email || '').toLowerCase());
+    if (cd) return { error: cd };
     const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.href.split('#')[0]
     });
@@ -175,6 +192,8 @@
   async function resendActivationEmail(email) {
     const client = getClient();
     if (!client) return { error: 'Supabase is not connected yet.' };
+    const cd = checkEmailCooldown('signup:' + String(email || '').toLowerCase());
+    if (cd) return { error: cd };
     const { error } = await client.auth.resend({
       type: 'signup',
       email,
@@ -338,6 +357,8 @@
   async function resendOrderConfirmation(ticket) {
     const client = getClient();
     if (!client || !ticket) return { error: 'Supabase is not connected yet.' };
+    const cd = checkEmailCooldown('order:' + String(ticket.id || ''));
+    if (cd) return { error: cd };
     const { error } = await client.functions.invoke('notify-ticket', {
       body: { type: 'INSERT', record: mapTicketToRow(ticket) }
     });
