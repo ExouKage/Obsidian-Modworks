@@ -1326,7 +1326,8 @@
     }
 
     function getModSpecDetails(mod) {
-      if (mod && mod.specs) return mod.specs;
+      if (mod && Array.isArray(mod.specs) && mod.specs.length > 0) return mod.specs;
+      if (mod && typeof mod.specs === 'string' && mod.specs.trim()) return mod.specs.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const cat = getModCategory(mod).toLowerCase();
       const id = String((mod && mod.id) || '').toLowerCase();
       if (cat.includes('display') || id.includes('ips') || id.includes('oled') || id.includes('screen')) {

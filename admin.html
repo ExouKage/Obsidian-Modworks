@@ -493,16 +493,16 @@
             </p>
           </div>
 
-          <form id="addFamilyFilterForm" class="flex items-center gap-2 w-full lg:w-auto">
+          <form id="addFamilyFilterForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto max-w-full">
             <input
               type="text"
               id="newFamilyFilterInput"
               placeholder="New filter (e.g. Analogue / FPGA)"
-              class="flex-1 lg:w-64 px-3.5 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs sm:text-sm text-[#F4F4F6] placeholder-[#52525B]"
+              class="flex-1 min-w-0 lg:w-64 px-3.5 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs sm:text-sm text-[#F4F4F6] placeholder-[#52525B]"
             />
             <button
               type="submit"
-              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
+              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
               + Add Filter
             </button>
@@ -529,7 +529,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             <input
               type="text"
               id="catalogSearchInput"
@@ -537,21 +537,23 @@
               class="w-full sm:w-48 px-3 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] placeholder-[#52525B]"
             />
 
-            <select
-              id="catalogFamilyScopeSelect"
-              aria-label="Filter consoles by brand family"
-              class="obsidian-select px-3 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] cursor-pointer"
-            >
-              <!-- Populated via JS -->
-            </select>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <select
+                id="catalogFamilyScopeSelect"
+                aria-label="Filter consoles by brand family"
+                class="obsidian-select flex-1 min-w-0 sm:flex-initial px-3 py-2 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] cursor-pointer"
+              >
+                <!-- Populated via JS -->
+              </select>
 
-            <button
-              type="button"
-              id="toggleAddConsoleDrawerBtn"
-              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-xs transition-colors cursor-pointer"
-            >
-              + Add New Console
-            </button>
+              <button
+                type="button"
+                id="toggleAddConsoleDrawerBtn"
+                class="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                + Add New Console
+              </button>
+            </div>
           </div>
         </div>
 
@@ -2856,6 +2858,16 @@
                     </div>
                   </div>
 
+                  <div>
+                    <label class="block font-mono text-[10px] uppercase text-[#A1A1AA] mb-1">Specs (one bullet per line)</label>
+                    <textarea
+                      rows="3"
+                      data-mod-specs="${escapeHtml(modKey)}"
+                      placeholder="Enter spec bullets, one per line..."
+                      class="w-full px-3 py-1.5 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none font-mono text-[11px] text-[#A1A1AA] focus:text-[#F4F4F6]"
+                    >${escapeHtml(Array.isArray(mod.specs) ? mod.specs.join('\n') : (mod.specs || ''))}</textarea>
+                  </div>
+
                   <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
                     <input
                       type="text"
@@ -3156,7 +3168,12 @@
             category: 'Display',
             price: 45,
             addDays: 1,
-            detail: 'Precision bench installation with full post-build QA verification.'
+            detail: 'Precision bench installation with full post-build QA verification.',
+            specs: [
+              'Studio-sourced OEM-grade component',
+              'ESD-safe bench installation & ultrasonic prep',
+              'Full post-build QA verification'
+            ]
           };
           adminState.catalog = adminState.catalog.map(c =>
             c.id === cid ? { ...c, mods: [...(c.mods || []), newMod] } : c
@@ -3179,13 +3196,15 @@
           const price = Math.max(0, parseInt(container.querySelector(`[data-mod-price="${CSS.escape(modKey)}"]`)?.value || '0', 10) || 0);
           const addDays = Math.max(0, parseInt(container.querySelector(`[data-mod-days="${CSS.escape(modKey)}"]`)?.value || '0', 10) || 0);
           const detail = container.querySelector(`[data-mod-detail="${CSS.escape(modKey)}"]`)?.value.trim() || '';
+          const specsRaw = container.querySelector(`[data-mod-specs="${CSS.escape(modKey)}"]`)?.value || '';
+          const specs = specsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
           if (!name) {
             showToast('Upgrade name cannot be empty', 'amber');
             return;
           }
 
-          const updatedMod = { id: modId, name, category, price, addDays, detail };
+          const updatedMod = { id: modId, name, category, price, addDays, detail, specs };
 
           if (targetCid === sourceCid) {
             adminState.catalog = adminState.catalog.map(c =>
