@@ -1916,7 +1916,22 @@
       appState.tickets.unshift(newTicket);
       appState.lastCreatedTicketId = newTicketId;
       saveTicketsToStorage();
-      if (window.ObsidianDB) window.ObsidianDB.upsertTicket(newTicket, checkoutTurnstileToken);
+      if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
+        window.ObsidianDB.upsertTicket(newTicket, checkoutTurnstileToken).then(async (upRes) => {
+          if (upRes && upRes.error) {
+            showToast(`Saved locally, but cloud sync failed: ${upRes.error}`, 'amber');
+            return;
+          }
+          if (newTicket.contact && newTicket.contact.includes('@')) {
+            const mailRes = await window.ObsidianDB.resendOrderConfirmation(newTicket);
+            if (mailRes && mailRes.error) {
+              showToast(`Order logged, but confirmation email failed: ${mailRes.error}`, 'amber');
+            } else {
+              showToast(`Confirmation email sent to ${newTicket.contact}`, 'emerald');
+            }
+          }
+        });
+      }
 
       nameInput.value = '';
       contactInput.value = '';

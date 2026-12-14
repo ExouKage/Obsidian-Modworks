@@ -346,7 +346,7 @@
 
   async function upsertTicket(ticket, turnstileToken) {
     const client = getClient();
-    if (!client || !ticket) return;
+    if (!client || !ticket) return { error: 'Supabase is not connected yet.' };
     const { data: sess } = await client.auth.getSession();
     const ownerId = sess?.session?.user?.id || ticket.ownerId || null;
     const row = mapTicketToRow(ticket, ownerId);
@@ -355,12 +355,19 @@
       const { error } = await client.functions.invoke('verify-turnstile-ticket', {
         body: { ticket: row, turnstileToken }
       });
-      if (error) console.warn('[ObsidianDB] Turnstile Edge Function error:', error.message);
-      return;
+      if (error) {
+        console.warn('[ObsidianDB] Turnstile Edge Function error:', error.message);
+        return { error: error.message };
+      }
+      return { ok: true };
     }
 
     const { error } = await client.from('tickets').upsert(row, { onConflict: 'id' });
-    if (error) console.warn('[ObsidianDB] upsertTicket error:', error.message);
+    if (error) {
+      console.warn('[ObsidianDB] upsertTicket error:', error.message);
+      return { error: error.message };
+    }
+    return { ok: true };
   }
 
   async function syncAllTickets(tickets) {
