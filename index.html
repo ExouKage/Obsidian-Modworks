@@ -107,7 +107,7 @@
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1A1A1E] hover:bg-[#222228] text-[#F4F4F6] border border-[#2A2A30] hover:border-emerald-500/50 transition-all"
         >
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span>User &amp; Admin Login</span>
+          <span>Log In</span>
           <span id="activeBuildsBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">0</span>
         </a>
       </div>
@@ -172,7 +172,7 @@
             </a>
           </div>
 
-          <!-- Quick Demo Hint -->
+          <!-- Studio Trust Highlights -->
           <div class="mt-8 pt-6 border-t border-[#2A2A30]/80 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-[#A1A1AA]">
             <div class="flex items-center gap-2">
               <span class="text-emerald-500">✓</span> 100% Tested Hardware
@@ -180,9 +180,6 @@
             <div class="flex items-center gap-2">
               <span class="text-emerald-500">✓</span> 1-Year Solder &amp; Component Warranty
             </div>
-            <button type="button" onclick="quickTrackDemo('MOD-101')" class="text-amber-400 hover:text-amber-300 underline underline-offset-4 cursor-pointer">
-              Demo Ticket: #MOD-101
-            </button>
           </div>
         </div>
       </div>
@@ -216,32 +213,6 @@
                 <h3 class="text-lg font-semibold text-[#F4F4F6]">Choose Base Console Chassis</h3>
               </div>
               <span id="consoleCatalogCount" class="font-mono text-xs text-[#A1A1AA]">18 PLATFORMS AVAILABLE</span>
-            </div>
-
-            <!-- Quick Studio Loadouts (One-Click Presets) -->
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA] mr-1">Studio Loadouts:</span>
-              <button
-                type="button"
-                onclick="applyStudioLoadout('gba', ['gba-ips', 'gba-usbc'], 'GBA IPS Essentials')"
-                class="px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-emerald-500/15 border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#F4F4F6] hover:text-emerald-300 transition-colors cursor-pointer"
-              >
-                ⚡ GBA IPS Essentials
-              </button>
-              <button
-                type="button"
-                onclick="applyStudioLoadout('cgb', ['cgb-oled', 'cgb-usbc'], 'GBC OLED Classic')"
-                class="px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-emerald-500/15 border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#F4F4F6] hover:text-emerald-300 transition-colors cursor-pointer"
-              >
-                ✦ GBC OLED Classic
-              </button>
-              <button
-                type="button"
-                onclick="applyStudioLoadout('gbasp', ['sp-ips', 'sp-usbc', 'sp-bat', 'sp-amp'], 'SP Collector Pro')"
-                class="px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-emerald-500/15 border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#F4F4F6] hover:text-emerald-300 transition-colors cursor-pointer"
-              >
-                ★ SP Collector Pro
-              </button>
             </div>
 
             <!-- Console Search Bar -->
@@ -504,7 +475,7 @@
           <span class="font-mono text-xs uppercase tracking-widest text-amber-400">// BENCH TELEMETRY</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Track My Build</h2>
           <p class="text-sm text-[#A1A1AA] mt-2">
-            Enter your private 8-character Ticket ID (e.g., <span class="font-mono text-[#F4F4F6]">#MOD-8K4X</span> or demo <span class="font-mono text-[#F4F4F6]">#MOD-101</span>) to inspect live workbench progress and technician notes.
+            Enter your private 8-character Ticket ID (e.g., <span class="font-mono text-[#F4F4F6]">#MOD-8K4X</span>) and checkout email to inspect live workbench progress and technician notes.
           </p>
         </div>
 
@@ -523,7 +494,7 @@
             <input
               type="email"
               id="ticketLookupEmail"
-              placeholder="Checkout email (optional for #MOD-101/102)"
+              placeholder="Checkout email address"
               class="flex-1 px-4 py-3.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B]"
             />
             <button
@@ -534,15 +505,12 @@
             </button>
           </div>
 
-          <!-- Public Demo Tickets Only (Private customer builds remain unlisted & unenumerable) -->
-          <div id="recentTicketsQuickBar" class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#A1A1AA]">
-            <!-- Populated via JS -->
-          </div>
+
         </form>
 
         <!-- Lookup Error Message -->
         <div id="trackerErrorMsg" class="hidden max-w-2xl mx-auto mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-center text-sm text-red-400">
-          Ticket not found or email does not match. Enter both your private <span class="font-mono font-semibold">#MOD</span> Ticket ID and checkout email (or try public demo <span class="font-mono font-semibold">#MOD-101</span>).
+          Ticket not found or email does not match. Enter both your private <span class="font-mono font-semibold">#MOD</span> Ticket ID and checkout email.
         </div>
 
         <!-- Lookup Result Card -->
@@ -1342,35 +1310,6 @@
       }).join('');
     }
 
-    function applyStudioLoadout(consoleId, modIds, label) {
-      const targetConsole = CONSOLE_CATALOG.find(c => c.id === consoleId);
-      if (!targetConsole) {
-        showToast('Preset console is not currently in the catalog.', 'amber');
-        return;
-      }
-      appState.selectedFamily = 'All';
-      appState.searchQuery = '';
-      const searchInput = document.getElementById('consoleSearchInput');
-      if (searchInput) searchInput.value = '';
-      const clearBtn = document.getElementById('clearConsoleSearchBtn');
-      if (clearBtn) clearBtn.classList.add('hidden');
-
-      appState.selectedConsoleId = targetConsole.id;
-      const validModIds = new Set((targetConsole.mods || []).map(m => m.id));
-      appState.selectedModIds = (Array.isArray(modIds) ? modIds : []).filter(id => validModIds.has(id));
-      appState.selectedModFilter = 'All';
-      appState.expandedSpecModIds = [];
-
-      renderBrandFilterBar();
-      renderBaseConsoleGrid();
-      renderModCategoryBar();
-      renderUpgradesGrid();
-      renderBuildSummary();
-      showToast(`Loaded preset: ${label || targetConsole.name}`, 'emerald');
-      const step02 = document.getElementById('step02Wrapper');
-      if (step02) step02.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
     function toggleModSpec(modId) {
       if (!Array.isArray(appState.expandedSpecModIds)) appState.expandedSpecModIds = [];
       const idx = appState.expandedSpecModIds.indexOf(modId);
@@ -1978,7 +1917,7 @@
       if (emailNoticeEl) emailNoticeEl.classList.toggle('hidden', !isLiveDb);
       const resendBtn = document.getElementById('resendOrderConfirmBtn');
       if (resendBtn) resendBtn.onclick = () => resendTicketConfirmationEmail(newTicketId);
-      trackBtn.onclick = () => quickTrackDemo(newTicketId, contact);
+      trackBtn.onclick = () => trackTicketDirect(newTicketId, contact);
       confirmBox.classList.remove('hidden');
 
       renderQuickTrackPills();
@@ -2109,31 +2048,9 @@
       return cleaned;
     }
 
-    function renderQuickTrackPills() {
-      const container = document.getElementById('recentTicketsQuickBar');
-      const publicDemoIds = new Set(['MOD-101', 'MOD-102']);
-      const demoTickets = appState.tickets.filter(t => publicDemoIds.has(t.id.toUpperCase()));
+    function renderQuickTrackPills() {}
 
-      if (demoTickets.length === 0) {
-        container.innerHTML = `<span class="font-mono text-[11px] text-[#A1A1AA]">ENTER YOUR PRIVATE TICKET CODE ABOVE</span>`;
-        return;
-      }
-
-      container.innerHTML = `
-        <span class="font-mono text-[11px]">PUBLIC DEMO TICKETS:</span>
-        ${demoTickets.map(t => `
-          <button
-            type="button"
-            onclick="quickTrackDemo('${t.id}')"
-            class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-[#222228] text-emerald-400 border border-[#2A2A30] transition-colors cursor-pointer"
-          >
-            #${t.id}
-          </button>
-        `).join('')}
-      `;
-    }
-
-    function quickTrackDemo(ticketId, email = '') {
+    function trackTicketDirect(ticketId, email = '') {
       const input = document.getElementById('ticketLookupInput');
       const emailInput = document.getElementById('ticketLookupEmail');
       input.value = ticketId;
@@ -2153,10 +2070,9 @@
     async function inspectTicketById(rawQuery, rawEmail = '') {
       const normalizedId = normalizeTicketQuery(rawQuery);
       const normalizedEmail = String(rawEmail || '').trim().toLowerCase();
-      const isPublicDemo = normalizedId === 'MOD-101' || normalizedId === 'MOD-102';
       let ticket = appState.tickets.find(t => t.id.toUpperCase() === normalizedId);
 
-      if (ticket && !isPublicDemo) {
+      if (ticket) {
         const activeSession = getActivePortalSession();
         const isAllowedSession = activeSession && (
           activeSession.role === 'admin' ||
@@ -2391,7 +2307,7 @@
         const deepTicket = params.get('ticket');
         const deepEmail = params.get('email') || '';
         if (deepTicket) {
-          setTimeout(() => quickTrackDemo(deepTicket, deepEmail), 150);
+          setTimeout(() => trackTicketDirect(deepTicket, deepEmail), 150);
         }
       } catch (e) {}
 

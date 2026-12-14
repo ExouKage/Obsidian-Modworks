@@ -573,53 +573,7 @@ const DEFAULT_CONSOLE_CATALOG = [
   }
 ];
 
-const INITIAL_SEED_TICKETS = [
-  {
-    id: 'MOD-101',
-    customerName: 'Alex Rivera',
-    contact: 'alex.rivera@example.com',
-    consoleId: 'gba',
-    consoleName: 'Game Boy Advance (AGB-001)',
-    basePrice: 90,
-    mods: [
-      { id: 'gba-ips', name: 'Laminated Backlit IPS Display', price: 60, addDays: 1 },
-      { id: 'gba-usbc', name: 'USB-C Li-Po Battery Mod', price: 40, addDays: 1 },
-      { id: 'gba-amp', name: 'Helder FlexAmp Audio & Speaker', price: 25, addDays: 1 }
-    ],
-    totalPrice: 215,
-    turnaroundDays: 5,
-    status: 'Soldering & Assembly',
-    techNote: 'Laminated V5 IPS panel centered; Helder FlexAmp soldered cleanly with zero hiss on power rails.',
-    techNotesHistory: [
-      { note: 'Build ticket received. Studio AGB-001 motherboard queued for ultrasonic wash.', stage: 'Parts Sourcing', timestamp: '2025-05-10T09:00:00.000Z' },
-      { note: '2 hours after order: OEM board cleaned and Laminated V5 IPS + Helder FlexAmp parts allocated.', stage: 'Parts Sourcing', timestamp: '2025-05-10T11:05:00.000Z' },
-      { note: 'Laminated V5 IPS panel centered; Helder FlexAmp soldered cleanly with zero hiss on power rails.', stage: 'Soldering & Assembly', timestamp: '2025-05-10T16:30:00.000Z' }
-    ],
-    createdAt: '2025-05-10'
-  },
-  {
-    id: 'MOD-102',
-    customerName: 'Marcus Vance',
-    contact: 'marcus.vance@example.com',
-    consoleId: 'gg',
-    consoleName: 'Sega Game Gear (HGG-3210)',
-    basePrice: 95,
-    mods: [
-      { id: 'gg-ips', name: 'BennVenn GGHD / Hispeedido IPS + HDMI Out', price: 95, addDays: 2 },
-      { id: 'gg-recap', name: 'Full Capacitor Recapping & Stereo Audio Amp', price: 45, addDays: 1 }
-    ],
-    totalPrice: 235,
-    turnaroundDays: 6,
-    status: 'Ready for Pickup',
-    techNote: '100% ceramic capacitor recap completed; BennVenn IPS & mini-HDMI output passed 4-hour soak test.',
-    techNotesHistory: [
-      { note: 'Build ticket received. Studio Game Gear board inspected for capacitor leakage.', stage: 'Parts Sourcing', timestamp: '2025-05-08T10:00:00.000Z' },
-      { note: '100% ceramic capacitor recap and stereo audio amp soldered cleanly.', stage: 'Soldering & Assembly', timestamp: '2025-05-08T14:20:00.000Z' },
-      { note: '100% ceramic capacitor recap completed; BennVenn IPS & mini-HDMI output passed 4-hour soak test.', stage: 'Ready for Pickup', timestamp: '2025-05-09T11:00:00.000Z' }
-    ],
-    createdAt: '2025-05-08'
-  }
-];
+const INITIAL_SEED_TICKETS = [];
 
 function getActivePortalSession() {
   try {
