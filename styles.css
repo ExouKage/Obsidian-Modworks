@@ -1,0 +1,94 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #111113;
+  color: #F4F4F6;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Subtle Workshop Micro-Grid Background */
+.workshop-grid {
+  background-image:
+    linear-gradient(to right, rgba(42, 42, 48, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 42, 48, 0.25) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Precision Emerald Glow (Storefront Hero) */
+.hero-glow {
+  background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(17, 17, 19, 0) 68%);
+}
+
+/* Amber Workbench Glow (Portal Login) */
+.auth-glow {
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.10) 0%, rgba(17, 17, 19, 0) 68%);
+}
+
+/* Custom Dropdown Arrow */
+select.obsidian-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23A1A1AA' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.25rem;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #111113;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A2A30;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Prevent browser scroll anchoring from jumping when Step 01 collapses/expands */
+#baseConsoleGrid {
+  overflow-anchor: none;
+}
+
+/* Smooth Card Transitions */
+.hw-card {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.18s ease,
+              background-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+.hw-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Stepper Pulse */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.step-active-ring {
+  animation: pulse-ring 2.2s infinite;
+}
+
+/* Printable Build Receipt Styles */
+@media print {
+  body > *:not(#printableReceiptSheet) {
+    display: none !important;
+  }
+  #printableReceiptSheet {
+    display: block !important;
+    background: #ffffff !important;
+    color: #111113 !important;
+    padding: 24px !important;
+    font-family: Inter, system-ui, sans-serif !important;
+  }
+}

@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSIDIAN MODWORKS — Custom Retro Handheld Studio</title>
+  <meta name="description" content="Obsidian Modworks — Custom retro handheld studio. Configure IPS/OLED displays, USB-C power mods, and track live workbench telemetry." />
+  <meta property="og:title" content="OBSIDIAN MODWORKS — Custom Retro Handheld Studio" />
+  <meta property="og:description" content="Configure studio-supplied custom retro handheld builds and track live workbench telemetry." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111113'/%3E%3Crect x='6' y='5' width='20' height='22' rx='3' fill='none' stroke='%2310B981' stroke-width='2.2'/%3E%3Crect x='9' y='8' width='14' height='9' rx='1.5' fill='%2310B981' fill-opacity='0.25' stroke='%2310B981' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='21.5' r='1.6' fill='%23F59E0B'/%3E%3Cpath d='M10 21.5h4M12 19.5v4' stroke='%23F4F4F6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              bg: '#111113',
+              surface: '#141417',
+              card: '#1A1A1E',
+              border: '#2A2A30',
+              text: '#F4F4F6',
+              muted: '#A1A1AA',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Banner (Non-blocking UI alert replacement) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#1A1A1E] border border-[#2A2A30] shadow-2xl shadow-black/80">
+      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+      <p id="toastMessage" class="text-sm font-medium text-[#F4F4F6]"></p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STICKY TOP NAVIGATION BAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-[#111113]/85 backdrop-blur-md border-b border-[#2A2A30]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <a href="#top" id="brandHomeBtn" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] group-hover:border-emerald-500/60 flex items-center justify-center transition-colors">
+          <!-- Custom Geometric Hardware / Chip Emblem -->
+          <svg class="w-5 h-5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+            <rect x="9.5" y="9.5" width="5" height="5" rx="0.75" class="fill-emerald-500/20" />
+            <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono font-bold tracking-wider text-sm sm:text-base text-[#F4F4F6] leading-none">
+            OBSIDIAN <span class="text-emerald-500">MODWORKS</span>
+          </span>
+          <span class="font-mono text-[10px] tracking-widest text-[#A1A1AA] uppercase mt-1 hidden sm:inline">
+            Bespoke Handheld Engineering
+          </span>
+        </div>
+      </a>
+
+      <!-- Center Storefront Navigation Links -->
+      <nav id="storefrontNavLinks" class="hidden md:flex items-center gap-1 bg-[#141417] p-1 rounded-xl border border-[#2A2A30]">
+        <button type="button" onclick="navigateToSection('configurator')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#1A1A1E] transition-colors">
+          Mod Configurator
+        </button>
+        <button type="button" onclick="navigateToSection('tracker')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#1A1A1E] transition-colors">
+          Track My Build
+        </button>
+        <button type="button" onclick="navigateToSection('standards')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#1A1A1E] transition-colors">
+          Standards &amp; FAQ
+        </button>
+      </nav>
+
+      <!-- Right Action: Portal Link -->
+      <div class="flex items-center gap-2.5">
+        <span id="storefrontSessionPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#141417] border border-[#2A2A30] font-mono text-[11px] text-[#A1A1AA]">
+          <span id="storefrontSessionDot" class="w-1.5 h-1.5 rounded-full bg-[#52525B]"></span>
+          <span id="storefrontSessionLabel">GUEST</span>
+        </span>
+        <a
+          href="admin.html"
+          id="viewToggleBtn"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1A1A1E] hover:bg-[#222228] text-[#F4F4F6] border border-[#2A2A30] hover:border-emerald-500/50 transition-all"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>User &amp; Admin Login</span>
+          <span id="activeBuildsBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">0</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Storefront Quick-Jump Sub-bar -->
+    <div id="mobileStorefrontSubnav" class="flex md:hidden border-t border-[#2A2A30] bg-[#141417]/95 px-4 py-2 gap-2 items-center">
+      <button type="button" onclick="navigateToSection('configurator')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center bg-[#1A1A1E] text-[#F4F4F6] border border-[#2A2A30]">
+        Configurator
+      </button>
+      <button type="button" onclick="navigateToSection('tracker')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center bg-[#1A1A1E] text-[#F4F4F6] border border-[#2A2A30]">
+        Track Build
+      </button>
+      <span id="mobileSessionPill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111113] border border-[#2A2A30] font-mono text-[10px] text-[#A1A1AA] max-w-[130px] truncate">
+        <span id="mobileSessionDot" class="w-1.5 h-1.5 rounded-full bg-[#52525B] shrink-0"></span>
+        <span id="mobileSessionLabel" class="truncate">GUEST</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VIEW 1: CUSTOMER STOREFRONT
+  ========================================================== -->
+  <main id="storefrontView" class="flex-1">
+
+    <!-- HERO SECTION -->
+    <section id="top" class="relative workshop-grid border-b border-[#2A2A30] overflow-hidden">
+      <div class="hero-glow absolute inset-0 pointer-events-none"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="max-w-3xl">
+          <!-- Status Pill -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1A1A1E] border border-[#2A2A30] mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="font-mono text-xs text-[#A1A1AA] tracking-wide">
+              BENCH QUEUE OPEN // BESPOKE CONSOLE ENGINEERING
+            </span>
+          </div>
+
+          <!-- Headline -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#F4F4F6] leading-[1.08]">
+            Classic Handhelds.<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+              Modern Hardware.
+            </span>
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="mt-5 text-base sm:text-lg text-[#A1A1AA] max-w-2xl leading-relaxed">
+            Custom IPS displays, USB-C power conversions, video capture boards, and precision restorations across 18 retro handheld platforms. Built to order on our ESD-safe workbench and tracked live from parts sourcing to final QA.
+          </p>
+
+          <!-- Hero Action Buttons -->
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a href="#configurator" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-sm transition-all shadow-lg shadow-emerald-500/15">
+              <span>Configure Your Build</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <a href="#tracker" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] text-[#F4F4F6] border border-[#2A2A30] font-medium text-sm transition-colors">
+              <span>Track Existing Ticket</span>
+            </a>
+          </div>
+
+          <!-- Quick Demo Hint -->
+          <div class="mt-8 pt-6 border-t border-[#2A2A30]/80 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-[#A1A1AA]">
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-500">✓</span> 100% Tested Hardware
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-500">✓</span> 1-Year Solder &amp; Component Warranty
+            </div>
+            <button type="button" onclick="quickTrackDemo('MOD-101')" class="text-amber-400 hover:text-amber-300 underline underline-offset-4 cursor-pointer">
+              Demo Ticket: #MOD-101
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- LIVE HARDWARE MOD CONFIGURATOR -->
+    <section id="configurator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-500">// BENCH SPECIFIER v2.4</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Live Hardware Mod Configurator</h2>
+          <p class="text-sm text-[#A1A1AA] mt-1">Select a base console chassis from our 18-platform catalog, then customize with verified hardware upgrades.</p>
+        </div>
+        <div class="font-mono text-xs text-[#A1A1AA] bg-[#1A1A1E] border border-[#2A2A30] px-3.5 py-2 rounded-xl">
+          EST. BENCH LEAD TIME: <span class="text-[#F4F4F6] font-semibold">2–8 BUSINESS DAYS</span>
+        </div>
+      </div>
+
+      <!-- 2-Column Split Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- LEFT COLUMN (8 Cols): Step 1 Base Console + Step 2 Hardware Upgrades -->
+        <div class="lg:col-span-8 space-y-10">
+
+          <!-- STEP 01: Base Console Chassis -->
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  STEP 01
+                </span>
+                <h3 class="text-lg font-semibold text-[#F4F4F6]">Choose Base Console Chassis</h3>
+              </div>
+              <span id="consoleCatalogCount" class="font-mono text-xs text-[#A1A1AA]">18 PLATFORMS AVAILABLE</span>
+            </div>
+
+            <!-- Quick Studio Loadouts (One-Click Presets) -->
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA] mr-1">Studio Loadouts:</span>
+              <button
+                type="button"
+                onclick="applyStudioLoadout('gba', ['gba-ips', 'gba-usbc'], 'GBA IPS Essentials')"
+                class="px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-emerald-500/15 border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#F4F4F6] hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                ⚡ GBA IPS Essentials
+              </button>
+              <button
+                type="button"
+                onclick="applyStudioLoadout('cgb', ['cgb-oled', 'cgb-usbc'], 'GBC OLED Classic')"
+                class="px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-emerald-500/15 border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#F4F4F6] hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                ✦ GBC OLED Classic
+              </button>
+              <button
+                type="button"
+                onclick="applyStudioLoadout('gbasp', ['sp-ips', 'sp-usbc', 'sp-bat', 'sp-amp'], 'SP Collector Pro')"
+                class="px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-emerald-500/15 border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] text-[#F4F4F6] hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                ★ SP Collector Pro
+              </button>
+            </div>
+
+            <!-- Console Search Bar -->
+            <div class="relative mb-3">
+              <svg class="w-4 h-4 text-[#A1A1AA] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+              </svg>
+              <input
+                type="search"
+                id="consoleSearchInput"
+                oninput="setConsoleSearch(this.value)"
+                placeholder="Search consoles by name, code, or spec (e.g. GBA, OLED, Pocket)..."
+                aria-label="Search base consoles"
+                class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs sm:text-sm text-[#F4F4F6] placeholder-[#71717A]"
+              />
+              <button
+                type="button"
+                id="clearConsoleSearchBtn"
+                onclick="clearConsoleSearch()"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#111113] hover:bg-[#222228] text-[11px] font-mono text-[#A1A1AA] hover:text-[#F4F4F6] border border-[#2A2A30] cursor-pointer transition-colors"
+              >
+                Clear
+              </button>
+            </div>
+
+            <!-- Brand Family Filter Bar -->
+            <div id="brandFilterBar" class="flex flex-wrap items-center gap-2 mb-4">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Base Console Cards Container -->
+            <div id="baseConsoleGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- STEP 02: Hardware Upgrade Options -->
+          <div id="step02Wrapper">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  STEP 02
+                </span>
+                <h3 class="text-lg font-semibold text-[#F4F4F6]">Select Hardware Upgrades</h3>
+              </div>
+              <span id="upgradeTargetLabel" class="font-mono text-xs text-[#A1A1AA]">SELECT A CONSOLE FIRST</span>
+            </div>
+
+            <!-- Mod Category Filter Bar (Visible when a base console is selected) -->
+            <div id="modFilterBar" class="hidden flex flex-wrap items-center gap-2 mb-4">
+              <!-- Populated via JS -->
+            </div>
+
+            <div id="upgradeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN (4 Cols): Sticky Live Build Summary & Checkout -->
+        <div class="lg:col-span-4 lg:sticky lg:top-24">
+          <div class="rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-6 shadow-2xl shadow-black/50">
+            <div class="flex items-center justify-between pb-4 border-b border-[#2A2A30]">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-emerald-500">LIVE SPEC SHEET</span>
+                <h3 class="text-lg font-bold text-[#F4F4F6]">Build Summary</h3>
+              </div>
+              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">
+                USD $
+              </span>
+            </div>
+
+            <!-- Selected Base Console Line Item -->
+            <div class="py-4 border-b border-[#2A2A30]">
+              <div class="text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">Base Hardware</div>
+              <div id="summaryBaseRow" class="flex items-start justify-between gap-2">
+                <span class="text-sm text-[#A1A1AA] italic">No console selected yet</span>
+                <span class="font-mono text-sm text-[#A1A1AA]">—</span>
+              </div>
+            </div>
+
+            <!-- Selected Upgrades Line Items -->
+            <div class="py-4 border-b border-[#2A2A30]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-[#A1A1AA]">Selected Upgrades</span>
+                <span id="summaryModCount" class="font-mono text-xs text-emerald-400">0 mods</span>
+              </div>
+              <div id="summaryModsList" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                <p class="text-xs text-[#A1A1AA] italic">Select a console in Step 01 to view compatible upgrades.</p>
+              </div>
+            </div>
+
+            <!-- Metrics: Estimated Turnaround, Queue Load & Total Price -->
+            <div class="py-4 space-y-3 border-b border-[#2A2A30]">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-[#A1A1AA]">Estimated Turnaround</span>
+                <span id="summaryTurnaround" class="font-mono font-semibold text-amber-400">—</span>
+              </div>
+              <div id="queueLoadIndicator" class="flex items-center justify-between gap-2 rounded-xl bg-[#111113] border border-[#2A2A30] px-3 py-2 text-xs">
+                <span class="inline-flex items-center gap-2 text-[#A1A1AA]">
+                  <span id="queueLoadDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span id="queueLoadText">0 Active Builds</span>
+                </span>
+                <span id="queueBenchStart" class="font-mono text-emerald-400 font-semibold">Bench Start: 24–48h</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-sm font-medium text-[#F4F4F6]">Total Build Commission</span>
+                <span id="summaryTotalPrice" class="font-mono text-2xl font-bold text-emerald-400">$0</span>
+              </div>
+            </div>
+
+            <!-- Order Submission Form -->
+            <form id="buildOrderForm" onsubmit="handleBuildSubmit(event)" class="pt-5 space-y-4">
+              <div>
+                <label for="customerName" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
+                  Customer Name <span class="text-emerald-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="customerName"
+                  required
+                  placeholder="e.g. Jordan Mercer"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] transition-colors"
+                />
+              </div>
+
+              <div>
+                <label for="customerContact" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
+                  Email Address <span class="text-emerald-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="customerContact"
+                  required
+                  placeholder="e.g. jordan@retro.io"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] transition-colors"
+                />
+              </div>
+
+              <!-- Live Cloudflare Turnstile Container (auto-shown when turnstileSiteKey is configured) -->
+              <div id="turnstileCheckoutMount" class="hidden"></div>
+
+              <!-- Fallback "I'm not a robot" CAPTCHA Widget (used when Turnstile key is not yet set) -->
+              <div id="captchaWidgetBox" class="rounded-xl bg-[#111113] border border-[#2A2A30] px-3.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <button
+                    type="button"
+                    id="captchaCheckboxBtn"
+                    onclick="openCaptchaChallenge()"
+                    aria-label="I am not a robot verification"
+                    class="w-7 h-7 rounded-md bg-[#1A1A1E] border-2 border-[#3F3F46] hover:border-emerald-500 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <span id="captchaCheckIcon" class="hidden text-emerald-400">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <span id="captchaSpinner" class="hidden w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
+                  </button>
+                  <span id="captchaWidgetLabel" class="text-sm font-medium text-[#F4F4F6] select-none cursor-pointer" onclick="openCaptchaChallenge()">
+                    I'm not a robot
+                  </span>
+                </div>
+                <div class="flex flex-col items-center text-center shrink-0">
+                  <svg class="w-5 h-5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.4-7 9.5C8 20.4 5 16.5 5 12V7l7-4z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                  </svg>
+                  <span class="font-mono text-[9px] text-[#A1A1AA] uppercase tracking-wider mt-0.5">BenchGuard</span>
+                  <span class="text-[8px] text-[#52525B]">Privacy • Terms</span>
+                </div>
+              </div>
+
+              <div id="guestCheckoutNotice" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200/90 leading-relaxed">
+                <span class="font-mono font-semibold text-amber-400">GUEST CHECKOUT NOTE:</span>
+                If you're not logged in, you can only track your build's progress using the email address you enter above and your private <span class="font-mono text-[#F4F4F6]">#MOD</span> Ticket ID.
+                <button type="button" onclick="window.location.href='admin.html'" class="underline underline-offset-2 text-emerald-400 hover:text-emerald-300 font-medium ml-1 cursor-pointer">Create an account</button> to view all commissions in your portal.
+              </div>
+
+              <div id="formErrorBanner" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400"></div>
+
+              <button
+                type="submit"
+                id="submitBuildBtn"
+                class="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-[#111113] font-bold text-sm transition-all shadow-lg shadow-emerald-500/15 cursor-pointer"
+              >
+                Submit Build Commission →
+              </button>
+            </form>
+
+            <!-- Instant Order Confirmation Card (Shown after submission) -->
+            <div id="orderConfirmationBox" class="hidden mt-5 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+                  <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Build Ticket Logged</span>
+                </div>
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#111113] text-amber-400 border border-amber-500/30">
+                  Private Lookup Code
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#111113] border border-[#2A2A30]">
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-[#A1A1AA]">Unique Ticket ID</div>
+                  <div id="confirmedTicketId" class="font-mono text-base font-bold text-emerald-400 tracking-wider">#MOD-XXXX</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyConfirmedTicketId()"
+                  class="px-2.5 py-1.5 rounded-lg bg-[#1A1A1E] hover:bg-[#222228] text-[#F4F4F6] border border-[#2A2A30] font-mono text-xs transition-colors cursor-pointer"
+                >
+                  Copy ID
+                </button>
+              </div>
+
+              <p class="text-xs text-[#A1A1AA] leading-relaxed">
+                Save this private ticket code. Because ticket numbers are randomized and unlisted publicly, only someone with <span id="confirmedTicketIdInline" class="font-mono text-[#F4F4F6] font-semibold">#MOD-XXXX</span> and your checkout email can look up your build status.
+              </p>
+              <div id="orderConfirmationEmailNotice" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 leading-relaxed space-y-1.5">
+                <div>Check your inbox and click <strong>Confirm Order</strong> in your email so your build enters the workbench queue.</div>
+                <button type="button" id="resendOrderConfirmBtn" class="underline underline-offset-2 text-emerald-300 hover:text-emerald-200 font-mono text-[11px] cursor-pointer">
+                  Resend confirmation email
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="trackCreatedTicketBtn"
+                  class="w-full py-2.5 px-3 rounded-lg bg-[#111113] hover:bg-[#16161A] text-emerald-400 border border-emerald-500/30 font-mono text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Track This Build Now →
+                </button>
+                <button
+                  type="button"
+                  id="printCreatedTicketBtn"
+                  onclick="printTicketReceipt(appState.lastCreatedTicketId)"
+                  class="w-full py-2.5 px-3 rounded-lg bg-[#111113] hover:bg-[#16161A] text-[#F4F4F6] border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Print / Save Receipt
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TRACK MY BUILD (CUSTOMER TICKET LOOKUP)
+    ========================================================== -->
+    <section id="tracker" class="border-t border-[#2A2A30] bg-[#141417]/60 py-14 sm:py-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-amber-400">// BENCH TELEMETRY</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Track My Build</h2>
+          <p class="text-sm text-[#A1A1AA] mt-2">
+            Enter your private 8-character Ticket ID (e.g., <span class="font-mono text-[#F4F4F6]">#MOD-8K4X</span> or demo <span class="font-mono text-[#F4F4F6]">#MOD-101</span>) to inspect live workbench progress and technician notes.
+          </p>
+        </div>
+
+        <!-- Lookup Form -->
+        <form onsubmit="handleTrackLookup(event)" class="max-w-2xl mx-auto">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative sm:w-44 shrink-0">
+              <span class="absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#A1A1AA]">#</span>
+              <input
+                type="text"
+                id="ticketLookupInput"
+                placeholder="MOD-8K4X"
+                class="w-full pl-8 pr-4 py-3.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none font-mono text-sm uppercase text-[#F4F4F6] placeholder-[#52525B]"
+              />
+            </div>
+            <input
+              type="email"
+              id="ticketLookupEmail"
+              placeholder="Checkout email (optional for #MOD-101/102)"
+              class="flex-1 px-4 py-3.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B]"
+            />
+            <button
+              type="submit"
+              class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-semibold text-sm transition-colors cursor-pointer shrink-0"
+            >
+              Inspect Ticket
+            </button>
+          </div>
+
+          <!-- Public Demo Tickets Only (Private customer builds remain unlisted & unenumerable) -->
+          <div id="recentTicketsQuickBar" class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#A1A1AA]">
+            <!-- Populated via JS -->
+          </div>
+        </form>
+
+        <!-- Lookup Error Message -->
+        <div id="trackerErrorMsg" class="hidden max-w-2xl mx-auto mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-center text-sm text-red-400">
+          Ticket not found or email does not match. Enter both your private <span class="font-mono font-semibold">#MOD</span> Ticket ID and checkout email (or try public demo <span class="font-mono font-semibold">#MOD-101</span>).
+        </div>
+
+        <!-- Lookup Result Card -->
+        <div id="trackerResultCard" class="hidden mt-8 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-6 sm:p-8 shadow-2xl">
+          <!-- Ticket Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#2A2A30]">
+            <div>
+              <div class="flex items-center gap-3">
+                <span id="trackResId" class="font-mono text-xl font-bold text-emerald-400">#MOD-101</span>
+                <span id="trackResBadge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  Soldering &amp; Assembly
+                </span>
+              </div>
+              <h3 id="trackResConsole" class="text-lg font-bold text-[#F4F4F6] mt-1.5">Game Boy Advance</h3>
+              <p id="trackResCustomer" class="text-xs font-mono text-[#A1A1AA] mt-0.5">Commissioned by Alex Rivera • Created Oct 24</p>
+            </div>
+            <div class="flex flex-col sm:items-end gap-2">
+              <div class="sm:text-right bg-[#111113] px-4 py-3 rounded-xl border border-[#2A2A30]">
+                <div class="text-[11px] font-mono uppercase text-[#A1A1AA]">Total Commission</div>
+                <div id="trackResPrice" class="font-mono text-xl font-bold text-[#F4F4F6]">$215</div>
+                <div id="trackResTurnaround" class="font-mono text-xs text-amber-400">Est. 5 Days</div>
+              </div>
+              <button
+                type="button"
+                onclick="printTicketReceipt(appState.activeTrackedTicketId)"
+                class="px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-[#1A1A1E] text-[#F4F4F6] border border-[#2A2A30] hover:border-emerald-500/40 font-mono text-[11px] transition-colors cursor-pointer"
+              >
+                Print / Save Receipt
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Step Visual Progress Stepper -->
+          <div class="py-8 border-b border-[#2A2A30]">
+            <div class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] mb-6">Workbench Pipeline Progress</div>
+            <div id="trackProgressStepper" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Build Specs + Technician Note -->
+          <div class="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] mb-3">Hardware Specification</h4>
+              <ul id="trackResModsList" class="space-y-2 text-sm">
+                <!-- Populated via JS -->
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-3 mb-2.5">
+                  <div class="flex items-center gap-2 min-w-0 text-xs font-mono uppercase tracking-wider text-emerald-400">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Technician Workbench Note</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                    <button
+                      type="button"
+                      id="trackNotePrevBtn"
+                      onclick="prevTrackerNote()"
+                      aria-label="Previous note"
+                      class="w-7 h-7 shrink-0 rounded-lg bg-[#1A1A1E] hover:bg-[#222228] border border-[#2A2A30] text-xs font-mono text-[#F4F4F6] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      ←
+                    </button>
+                    <span id="trackNoteCounter" class="font-mono text-[11px] text-[#A1A1AA] px-1.5 whitespace-nowrap shrink-0 tabular-nums">1 / 1</span>
+                    <button
+                      type="button"
+                      id="trackNoteNextBtn"
+                      onclick="nextTrackerNote()"
+                      aria-label="Next note"
+                      class="w-7 h-7 shrink-0 rounded-lg bg-[#1A1A1E] hover:bg-[#222228] border border-[#2A2A30] text-xs font-mono text-[#F4F4F6] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      →
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span id="trackNoteTimestampBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                    Ordered
+                  </span>
+                  <span id="trackNoteStageBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#1A1A1E] text-[#A1A1AA] border border-[#2A2A30]">
+                    Parts Sourcing
+                  </span>
+                </div>
+
+                <p id="trackResTechNote" class="text-sm text-[#F4F4F6] leading-relaxed">
+                  Ribbon cable routed cleanly; power rails stabilized.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-[#2A2A30] flex items-center justify-between text-[11px] font-mono text-[#A1A1AA]">
+                <span>BENCH STATION #02</span>
+                <span>ESD-VERIFIED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bench & Build Progress Photos -->
+          <div id="trackResPhotosSection" class="hidden mt-6 pt-6 border-t border-[#2A2A30]">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">Bench &amp; Build Photos</h4>
+              <span class="font-mono text-[10px] text-emerald-400">LIVE STUDIO GALLERY</span>
+            </div>
+            <div id="trackResPhotosGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Photo Lightbox Modal -->
+    <div id="photoLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) closePhotoLightbox()">
+      <div class="relative max-w-3xl w-full rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-3 shadow-2xl">
+        <button type="button" onclick="closePhotoLightbox()" class="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-[#111113]/90 text-[#F4F4F6] border border-[#2A2A30] font-mono text-xs cursor-pointer">✕ Close</button>
+        <img id="photoLightboxImg" src="" alt="Bench build photo" class="w-full max-h-[78vh] object-contain rounded-xl bg-[#111113]" />
+        <div id="photoLightboxCaption" class="mt-2 px-1 text-xs font-mono text-[#A1A1AA]"></div>
+      </div>
+    </div>
+
+
+    <!-- =========================================================
+         ENGINEERING STANDARDS & FAQ
+    ========================================================== -->
+    <section id="standards" class="border-t border-[#2A2A30] py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-widest text-emerald-500">// BENCH PROTOCOL</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Engineering Standards</h2>
+              <p class="text-sm text-[#A1A1AA] mt-1">Every commissioned unit goes through the same four-stage studio checklist before dispatch.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30]">
+                <span class="font-mono text-xs text-emerald-400">01 // ULTRASONIC</span>
+                <h3 class="text-sm font-bold text-[#F4F4F6] mt-1">Board &amp; Contact Cleaning</h3>
+                <p class="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">PCBs are cleaned of vintage flux, battery corrosion, and oxidized switch contacts prior to modding.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30]">
+                <span class="font-mono text-xs text-emerald-400">02 // ESD-SAFE</span>
+                <h3 class="text-sm font-bold text-[#F4F4F6] mt-1">Micro-Soldered Rails</h3>
+                <p class="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">Grounded stations, leaded/lead-free silver solder, and strain-relieved Kapton ribbon routing.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30]">
+                <span class="font-mono text-xs text-amber-400">03 // STRESS QA</span>
+                <h3 class="text-sm font-bold text-[#F4F4F6] mt-1">24-Hour Burn-In Test</h3>
+                <p class="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">Continuous cartridge &amp; flashcart load, audio floor check, and USB-C thermal charge verification.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30]">
+                <span class="font-mono text-xs text-amber-400">04 // WARRANTY</span>
+                <h3 class="text-sm font-bold text-[#F4F4F6] mt-1">1-Year Bench Coverage</h3>
+                <p class="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">Full 12-month coverage on all installed displays, USB-C boards, capacitors, and solder joints.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="mb-6">
+              <span class="font-mono text-xs uppercase tracking-widest text-amber-400">// STUDIO FAQ</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Commission Questions</h2>
+            </div>
+
+            <div class="space-y-3" id="faqAccordion">
+              <div class="rounded-xl bg-[#1A1A1E] border border-[#2A2A30] overflow-hidden">
+                <button type="button" onclick="toggleFaqItem(0)" class="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer">
+                  <span class="text-sm font-semibold text-[#F4F4F6]">Do you supply the base console?</span>
+                  <span id="faqIcon0" class="font-mono text-emerald-400 text-lg leading-none">+</span>
+                </button>
+                <div id="faqBody0" class="hidden px-5 pb-4 text-xs text-[#A1A1AA] leading-relaxed border-t border-[#2A2A30]/70 pt-3">
+                  Yes. Configurator base prices include a fully inspected OEM motherboard and chassis from our studio inventory, ultrasonically cleaned and tested before modding.
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-[#1A1A1E] border border-[#2A2A30] overflow-hidden">
+                <button type="button" onclick="toggleFaqItem(1)" class="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer">
+                  <span class="text-sm font-semibold text-[#F4F4F6]">How long does a typical build take?</span>
+                  <span id="faqIcon1" class="font-mono text-emerald-400 text-lg leading-none">+</span>
+                </button>
+                <div id="faqBody1" class="hidden px-5 pb-4 text-xs text-[#A1A1AA] leading-relaxed border-t border-[#2A2A30]/70 pt-3">
+                  Most Game Boy and GBA builds complete in 2–5 business days. Complex multi-board commissions like 3DS capture cards or Sega Game Gear full recaps take 5–8 business days, tracked live in your Ticket ID.
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-[#1A1A1E] border border-[#2A2A30] overflow-hidden">
+                <button type="button" onclick="toggleFaqItem(2)" class="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer">
+                  <span class="text-sm font-semibold text-[#F4F4F6]">What happens if a screen or solder joint fails later?</span>
+                  <span id="faqIcon2" class="font-mono text-emerald-400 text-lg leading-none">+</span>
+                </button>
+                <div id="faqBody2" class="hidden px-5 pb-4 text-xs text-[#A1A1AA] leading-relaxed border-t border-[#2A2A30]/70 pt-3">
+                  Every ticket carries a 1-year hardware &amp; workmanship warranty tied to its #MOD Ticket ID. Re-flow, ribbon reseating, and component replacement are covered at zero labor cost.
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-[#1A1A1E] border border-[#2A2A30] overflow-hidden">
+                <button type="button" onclick="toggleFaqItem(3)" class="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer">
+                  <span class="text-sm font-semibold text-[#F4F4F6]">Can I update my mod list after submitting a ticket?</span>
+                  <span id="faqIcon3" class="font-mono text-emerald-400 text-lg leading-none">+</span>
+                </button>
+                <div id="faqBody3" class="hidden px-5 pb-4 text-xs text-[#A1A1AA] leading-relaxed border-t border-[#2A2A30]/70 pt-3">
+                  Yes—while your ticket is in "Parts Sourcing", our bench technicians can add or swap upgrades before soldering begins. Sign in to the User &amp; Admin Portal to review your active queue.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="border-t border-[#2A2A30] bg-[#111113] py-8 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A1A1AA]">
+      <div class="font-mono">
+        <span class="text-[#F4F4F6] font-semibold">OBSIDIAN MODWORKS</span> // PRECISION RETRO HARDWARE STUDIO
+      </div>
+      <div class="font-mono">
+        ALL BUILDS ESD-SAFE • ULTRASONICALLY CLEANED • BENCH TESTED
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       APPLICATION LOGIC & DATA ARCHITECTURE
+  ========================================================== -->
+  <script src="catalog-data.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-db.js"></script>
+  <script>
+    // ---------------------------------------------------------
+    // 1. HARDWARE CATALOG INITIALIZATION (Synced with Admin)
+    // ---------------------------------------------------------
+    let CONSOLE_FAMILIES = ['All', ...DEFAULT_CONSOLE_FAMILIES];
+    let CONSOLE_CATALOG = JSON.parse(JSON.stringify(DEFAULT_CONSOLE_CATALOG));
+
+    function normalizeCatalogFilters(catalog) {
+      catalog.forEach(consoleItem => {
+        if (!consoleItem.family || !String(consoleItem.family).trim()) {
+          consoleItem.family = DEFAULT_FILTER;
+        }
+        if (Array.isArray(consoleItem.mods)) {
+          consoleItem.mods.forEach(mod => {
+            if (!mod.category || !String(mod.category).trim()) {
+              mod.category = DEFAULT_FILTER;
+            }
+          });
+        } else {
+          consoleItem.mods = [];
+        }
+      });
+    }
+
+    function initCatalogStore() {
+      try {
+        const raw = safeStorage.getItem(CATALOG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.families) && Array.isArray(parsed.consoles)) {
+            const cleanedFamilies = parsed.families.filter(f => f && f.toLowerCase() !== 'all');
+            if (!cleanedFamilies.includes(DEFAULT_FILTER)) {
+              cleanedFamilies.push(DEFAULT_FILTER);
+            }
+            CONSOLE_FAMILIES = ['All', ...cleanedFamilies];
+            CONSOLE_CATALOG = parsed.consoles;
+            normalizeCatalogFilters(CONSOLE_CATALOG);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load catalog from storage:', err);
+      }
+
+      CONSOLE_FAMILIES = ['All', ...DEFAULT_CONSOLE_FAMILIES];
+      CONSOLE_CATALOG = JSON.parse(JSON.stringify(DEFAULT_CONSOLE_CATALOG));
+      normalizeCatalogFilters(CONSOLE_CATALOG);
+      try {
+        safeStorage.setItem(
+          CATALOG_STORAGE_KEY,
+          JSON.stringify({
+            families: DEFAULT_CONSOLE_FAMILIES,
+            consoles: CONSOLE_CATALOG
+          })
+        );
+      } catch (err) {
+        console.error('Failed to seed catalog storage:', err);
+      }
+    }
+
+    initCatalogStore();
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE & TICKETS INITIALIZATION
+    // ---------------------------------------------------------
+    let appState = {
+      selectedFamily: 'All',
+      searchQuery: '',
+      expandedSpecModIds: [],
+      selectedModFilter: 'All',
+      selectedConsoleId: null,
+      selectedModIds: [],
+      tickets: [],
+      lastCreatedTicketId: null
+    };
+
+    function initTicketsStore() {
+      try {
+        const isInitialized = safeStorage.getItem(INIT_FLAG_KEY);
+        const raw = safeStorage.getItem(STORAGE_KEY);
+
+        if (!isInitialized || !raw) {
+          appState.tickets = JSON.parse(JSON.stringify(INITIAL_SEED_TICKETS));
+          saveTicketsToStorage();
+          safeStorage.setItem(INIT_FLAG_KEY, 'true');
+        } else {
+          appState.tickets = JSON.parse(raw);
+        }
+      } catch (err) {
+        console.error('LocalStorage initialization error:', err);
+        appState.tickets = JSON.parse(JSON.stringify(INITIAL_SEED_TICKETS));
+      }
+    }
+
+    function saveTicketsToStorage() {
+      try {
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify(appState.tickets));
+      } catch (err) {
+        console.error('Failed to persist tickets:', err);
+      }
+      updateActiveBuildsBadge();
+      if (typeof updateQueueLoadIndicator === 'function') updateQueueLoadIndicator();
+    }
+
+    // ---------------------------------------------------------
+    // 3. VIEW NAVIGATION & HELPERS
+    // ---------------------------------------------------------
+    function syncStorefrontSessionBadge() {
+      const pill = document.getElementById('storefrontSessionPill');
+      const label = document.getElementById('storefrontSessionLabel');
+      const dot = document.getElementById('storefrontSessionDot');
+      if (!pill || !label) return;
+
+      const session = getActivePortalSession();
+      const guestNotice = document.getElementById('guestCheckoutNotice');
+      const mLabel = document.getElementById('mobileSessionLabel');
+      const mDot = document.getElementById('mobileSessionDot');
+
+      if (!session || !session.username) {
+        if (appState._lastSessionUsername) {
+          const nameInput = document.getElementById('customerName');
+          const contactInput = document.getElementById('customerContact');
+          if (nameInput) nameInput.value = '';
+          if (contactInput) contactInput.value = '';
+          appState._lastSessionUsername = null;
+        }
+        label.textContent = 'GUEST';
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#52525B]';
+        if (mLabel) mLabel.textContent = 'GUEST';
+        if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full bg-[#52525B] shrink-0';
+        pill.classList.remove('hidden');
+        if (guestNotice) guestNotice.classList.remove('hidden');
+        return;
+      }
+
+      appState._lastSessionUsername = session.username;
+      const role = String(session.role || 'user').toLowerCase();
+      const textVal = `${role.toUpperCase()} // ${session.username}`;
+      const dotCls = role === 'admin'
+        ? 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0'
+        : 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
+
+      label.textContent = textVal;
+      if (dot) dot.className = dotCls;
+      if (mLabel) mLabel.textContent = textVal;
+      if (mDot) mDot.className = dotCls;
+      pill.classList.remove('hidden');
+      if (guestNotice) guestNotice.classList.add('hidden');
+
+      // Pre-fill empty checkout fields for signed-in Normal Users so new tickets link to their account
+      if (session.role === 'user') {
+        const nameInput = document.getElementById('customerName');
+        const contactInput = document.getElementById('customerContact');
+        if (nameInput && !nameInput.value.trim()) {
+          nameInput.value = getCleanSessionDisplayName(session);
+        }
+        if (contactInput && !contactInput.value.trim()) {
+          contactInput.value = session.username;
+        }
+      }
+    }
+
+    function navigateToSection(sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function updateActiveBuildsBadge() {
+      const badge = document.getElementById('activeBuildsBadge');
+      if (badge) {
+        badge.textContent = appState.tickets.length;
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message, tone = 'emerald') {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      const dotEl = document.getElementById('toastDot');
+
+      msgEl.textContent = message;
+      dotEl.className = tone === 'amber'
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        banner.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => banner.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    // ---------------------------------------------------------
+    // 4. STOREFRONT CONFIGURATOR RENDERING & LOGIC
+    // ---------------------------------------------------------
+    function getConsoleFamily(consoleItem) {
+      return (consoleItem && consoleItem.family && String(consoleItem.family).trim())
+        ? consoleItem.family
+        : DEFAULT_FILTER;
+    }
+
+    function getModCategory(mod) {
+      return (mod && mod.category && String(mod.category).trim())
+        ? mod.category
+        : DEFAULT_FILTER;
+    }
+
+    function getSelectedConsole() {
+      if (!appState.selectedConsoleId) return null;
+      return CONSOLE_CATALOG.find(c => c.id === appState.selectedConsoleId) || null;
+    }
+
+    function selectBrandFamily(family) {
+      appState.selectedFamily = family;
+      appState.selectedConsoleId = null;
+      appState.selectedModFilter = 'All';
+      appState.selectedModIds = [];
+      document.getElementById('orderConfirmationBox').classList.add('hidden');
+      document.getElementById('formErrorBanner').classList.add('hidden');
+      renderConfigurator();
+    }
+
+    function selectModCategory(category) {
+      appState.selectedModFilter = category;
+      renderModFilterBar();
+      renderUpgradesGrid();
+    }
+
+    function restoreScrollOnConsoleSelect(cardTopBeforeCollapse) {
+      requestAnimationFrame(() => {
+        const gridEl = document.getElementById('baseConsoleGrid');
+        if (!gridEl) return;
+        const cardTopAfterCollapse = gridEl.getBoundingClientRect().top;
+        const delta = cardTopAfterCollapse - cardTopBeforeCollapse;
+        if (Math.abs(delta) > 1) {
+          window.scrollBy({ top: delta, behavior: 'instant' });
+        }
+      });
+    }
+
+    function selectBaseConsole(consoleId) {
+      if (appState.selectedConsoleId === consoleId) return;
+
+      const clickedCard = document.querySelector(`[data-console-card="${consoleId}"]`);
+      const cardTopBefore = clickedCard ? clickedCard.getBoundingClientRect().top : null;
+
+      appState.selectedConsoleId = consoleId;
+      appState.selectedModFilter = 'All';
+      appState.selectedModIds = [];
+      document.getElementById('orderConfirmationBox').classList.add('hidden');
+      document.getElementById('formErrorBanner').classList.add('hidden');
+      renderConfigurator();
+
+      if (cardTopBefore !== null) {
+        restoreScrollOnConsoleSelect(cardTopBefore);
+      }
+    }
+
+    function clearSelectedConsole(event) {
+      if (event) event.stopPropagation();
+
+      const gridEl = document.getElementById('baseConsoleGrid');
+      const gridTopBefore = gridEl ? gridEl.getBoundingClientRect().top : null;
+
+      appState.selectedConsoleId = null;
+      appState.selectedModFilter = 'All';
+      appState.selectedModIds = [];
+      document.getElementById('orderConfirmationBox').classList.add('hidden');
+      document.getElementById('formErrorBanner').classList.add('hidden');
+      renderConfigurator();
+
+      if (gridTopBefore !== null) {
+        requestAnimationFrame(() => {
+          const gridTopAfter = gridEl.getBoundingClientRect().top;
+          const delta = gridTopAfter - gridTopBefore;
+          if (Math.abs(delta) > 1) {
+            window.scrollBy({ top: delta, behavior: 'instant' });
+          }
+        });
+      }
+    }
+
+    function toggleHardwareMod(modId) {
+      if (!appState.selectedConsoleId) return;
+      const idx = appState.selectedModIds.indexOf(modId);
+      if (idx > -1) {
+        appState.selectedModIds.splice(idx, 1);
+      } else {
+        appState.selectedModIds.push(modId);
+      }
+      document.getElementById('orderConfirmationBox').classList.add('hidden');
+      renderUpgradesGrid();
+      renderBuildSummary();
+    }
+
+    function renderBrandFilterBar() {
+      const bar = document.getElementById('brandFilterBar');
+      if (!CONSOLE_FAMILIES.includes(appState.selectedFamily)) {
+        appState.selectedFamily = 'All';
+      }
+      bar.innerHTML = CONSOLE_FAMILIES.map(family => {
+        const count = family === 'All'
+          ? CONSOLE_CATALOG.length
+          : CONSOLE_CATALOG.filter(c => getConsoleFamily(c) === family).length;
+        const isActive = appState.selectedFamily === family;
+        const safeFamilyArg = family.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        return `
+          <button
+            type="button"
+            onclick="selectBrandFamily('${safeFamilyArg}')"
+            class="px-3 py-1.5 rounded-xl font-mono text-xs transition-all cursor-pointer border ${
+              isActive
+                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 font-semibold'
+                : 'bg-[#1A1A1E] text-[#A1A1AA] border-[#2A2A30] hover:text-[#F4F4F6] hover:border-[#3F3F46]'
+            }"
+          >
+            ${family} <span class="opacity-75">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setConsoleSearch(val) {
+      appState.searchQuery = String(val || '');
+      const clearBtn = document.getElementById('clearConsoleSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !appState.searchQuery.trim());
+      renderBaseConsoleGrid();
+    }
+
+    function clearConsoleSearch() {
+      appState.searchQuery = '';
+      const input = document.getElementById('consoleSearchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('clearConsoleSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderBaseConsoleGrid();
+    }
+
+    function clearConsoleSearchAndFilters() {
+      appState.selectedFamily = 'All';
+      clearConsoleSearch();
+      renderBrandFilterBar();
+    }
+
+    function renderBaseConsoleGrid() {
+      const grid = document.getElementById('baseConsoleGrid');
+      const countBadge = document.getElementById('consoleCatalogCount');
+      const query = (appState.searchQuery || '').trim().toLowerCase();
+      const familyFiltered = appState.selectedFamily === 'All'
+        ? CONSOLE_CATALOG
+        : CONSOLE_CATALOG.filter(c => getConsoleFamily(c) === appState.selectedFamily);
+      const filteredConsoles = query
+        ? familyFiltered.filter(c => `${c.name} ${c.code} ${c.description} ${getConsoleFamily(c)}`.toLowerCase().includes(query))
+        : familyFiltered;
+
+      const selectedConsole = getSelectedConsole();
+
+      if (selectedConsole) {
+        const activeFamily = getConsoleFamily(selectedConsole);
+        countBadge.textContent = `1 CHASSIS LOCKED // ${activeFamily.toUpperCase()}`;
+        grid.className = 'grid grid-cols-1 gap-4';
+        grid.innerHTML = `
+          <div
+            data-console-card="${selectedConsole.id}"
+            class="rounded-2xl p-5 border transition-all border-emerald-500 bg-[#1A1A1E] ring-1 ring-emerald-500/40 shadow-lg shadow-emerald-500/5"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <div class="p-2.5 rounded-xl bg-[#111113] border border-emerald-500/40 text-emerald-400 shrink-0">
+                  ${selectedConsole.svg}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
+                      ACTIVE CHASSIS
+                    </span>
+                    <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">
+                      ${activeFamily}
+                    </span>
+                    <span class="font-mono text-[11px] text-[#A1A1AA]">${selectedConsole.code}</span>
+                  </div>
+                  <h4 class="font-bold text-base sm:text-lg text-[#F4F4F6] mt-1">${selectedConsole.name}</h4>
+                  <p class="text-xs text-[#A1A1AA] mt-1 leading-relaxed max-w-2xl">${selectedConsole.description}</p>
+                </div>
+              </div>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#2A2A30] shrink-0">
+                <div class="sm:text-right">
+                  <div class="font-mono text-lg font-bold text-emerald-400">$${selectedConsole.basePrice}</div>
+                  <div class="font-mono text-[11px] text-[#A1A1AA]">Base +${selectedConsole.baseDays}d</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="clearSelectedConsole(event)"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#111113] hover:bg-[#222228] text-xs font-mono font-medium text-[#F4F4F6] border border-[#2A2A30] hover:border-amber-500/50 transition-colors cursor-pointer"
+                >
+                  <span>✕ Change Console</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (filteredConsoles.length === 0) {
+        countBadge.textContent = `0 PLATFORMS SHOWN`;
+        grid.className = 'grid grid-cols-1 gap-4';
+        if (query) {
+          grid.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-[#2A2A30] bg-[#141417]/60 p-8 text-center">
+              <div class="font-mono text-xs uppercase tracking-wider text-amber-400 mb-1">
+                SEARCH // NO MATCH
+              </div>
+              <p class="text-sm text-[#A1A1AA] max-w-md mx-auto mb-4">
+                No consoles matched <span class="text-[#F4F4F6] font-medium">"${escapeHtml(appState.searchQuery.trim())}"</span> under ${appState.selectedFamily}.
+              </p>
+              <button
+                type="button"
+                onclick="clearConsoleSearchAndFilters()"
+                class="px-4 py-2 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] border border-[#2A2A30] font-mono text-xs text-emerald-400 cursor-pointer transition-colors"
+              >
+                Reset Search &amp; Filters
+              </button>
+            </div>
+          `;
+          return;
+        }
+        grid.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-[#2A2A30] bg-[#141417]/60 p-8 text-center">
+            <div class="font-mono text-xs uppercase tracking-wider text-amber-400 mb-1">
+              FILTER: ${appState.selectedFamily.toUpperCase()} // EMPTY
+            </div>
+            <p class="text-sm text-[#A1A1AA] max-w-md mx-auto">
+              No consoles are currently grouped under <span class="text-[#F4F4F6] font-medium">${appState.selectedFamily}</span>. Any newly added chassis without a designated brand family automatically defaults here.
+            </p>
+            <button
+              type="button"
+              onclick="selectBrandFamily('All')"
+              class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] text-xs font-mono font-semibold text-emerald-400 border border-[#2A2A30] hover:border-emerald-500/40 transition-colors cursor-pointer"
+            >
+              Show All Consoles
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+      countBadge.textContent = `${filteredConsoles.length} PLATFORM${filteredConsoles.length === 1 ? '' : 'S'} SHOWN`;
+
+      grid.innerHTML = filteredConsoles.map(consoleItem => {
+        const itemFamily = getConsoleFamily(consoleItem);
+        return `
+          <div
+            role="button"
+            tabindex="0"
+            data-console-card="${consoleItem.id}"
+            onclick="selectBaseConsole('${consoleItem.id}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBaseConsole('${consoleItem.id}');}"
+            class="hw-card text-left rounded-2xl p-5 border transition-all cursor-pointer flex flex-col justify-between bg-[#1A1A1E] border-[#2A2A30] hover:border-[#3F3F46]"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="p-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] text-[#A1A1AA]">
+                  ${consoleItem.svg}
+                </div>
+                <div class="text-right">
+                  <span class="font-mono text-sm font-bold text-[#F4F4F6]">
+                    $${consoleItem.basePrice}
+                  </span>
+                  <div class="font-mono text-[11px] text-[#A1A1AA] mt-0.5">Base +${consoleItem.baseDays}d</div>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] text-[#A1A1AA]">${consoleItem.code}</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">
+                    ${itemFamily}
+                  </span>
+                </div>
+                <h4 class="font-bold text-base text-[#F4F4F6] mt-1">${consoleItem.name}</h4>
+                <p class="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">${consoleItem.description}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[#2A2A30]/80 flex items-center justify-between text-xs font-mono">
+              <span class="text-[#A1A1AA]">${consoleItem.mods.length} compatible mods</span>
+              <span class="text-[#A1A1AA]">Select Chassis →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderModFilterBar() {
+      const bar = document.getElementById('modFilterBar');
+      const selectedConsole = getSelectedConsole();
+
+      if (!selectedConsole) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+
+      const seenCategories = new Set();
+      const dynamicCategories = [];
+      selectedConsole.mods.forEach(mod => {
+        const cat = getModCategory(mod);
+        if (cat !== DEFAULT_FILTER && !seenCategories.has(cat)) {
+          seenCategories.add(cat);
+          dynamicCategories.push(cat);
+        }
+      });
+
+      const modFilters = ['All', ...dynamicCategories, DEFAULT_FILTER];
+      if (!modFilters.includes(appState.selectedModFilter)) {
+        appState.selectedModFilter = 'All';
+      }
+
+      bar.innerHTML = modFilters.map(filterName => {
+        const count = filterName === 'All'
+          ? selectedConsole.mods.length
+          : selectedConsole.mods.filter(m => getModCategory(m) === filterName).length;
+        const isActive = appState.selectedModFilter === filterName;
+        const safeFilterArg = filterName.replace(/'/g, "\\'");
+
+        return `
+          <button
+            type="button"
+            onclick="selectModCategory('${safeFilterArg}')"
+            class="px-3 py-1.5 rounded-xl font-mono text-xs transition-all cursor-pointer border ${
+              isActive
+                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 font-semibold'
+                : 'bg-[#1A1A1E] text-[#A1A1AA] border-[#2A2A30] hover:text-[#F4F4F6] hover:border-[#3F3F46]'
+            }"
+          >
+            ${filterName} <span class="opacity-75">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyStudioLoadout(consoleId, modIds, label) {
+      const targetConsole = CONSOLE_CATALOG.find(c => c.id === consoleId);
+      if (!targetConsole) {
+        showToast('Preset console is not currently in the catalog.', 'amber');
+        return;
+      }
+      appState.selectedFamily = 'All';
+      appState.searchQuery = '';
+      const searchInput = document.getElementById('consoleSearchInput');
+      if (searchInput) searchInput.value = '';
+      const clearBtn = document.getElementById('clearConsoleSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      appState.selectedConsoleId = targetConsole.id;
+      const validModIds = new Set((targetConsole.mods || []).map(m => m.id));
+      appState.selectedModIds = (Array.isArray(modIds) ? modIds : []).filter(id => validModIds.has(id));
+      appState.selectedModFilter = 'All';
+      appState.expandedSpecModIds = [];
+
+      renderBrandFilterBar();
+      renderBaseConsoleGrid();
+      renderModCategoryBar();
+      renderUpgradesGrid();
+      renderBuildSummary();
+      showToast(`Loaded preset: ${label || targetConsole.name}`, 'emerald');
+      const step02 = document.getElementById('step02Wrapper');
+      if (step02) step02.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleModSpec(modId) {
+      if (!Array.isArray(appState.expandedSpecModIds)) appState.expandedSpecModIds = [];
+      const idx = appState.expandedSpecModIds.indexOf(modId);
+      if (idx === -1) {
+        appState.expandedSpecModIds.push(modId);
+      } else {
+        appState.expandedSpecModIds.splice(idx, 1);
+      }
+      renderUpgradesGrid();
+    }
+
+    function getModSpecDetails(mod) {
+      if (mod && mod.specs) return mod.specs;
+      const cat = getModCategory(mod).toLowerCase();
+      const id = String((mod && mod.id) || '').toLowerCase();
+      if (cat.includes('display') || id.includes('ips') || id.includes('oled') || id.includes('screen')) {
+        return ['Laminated glass lens + zero-dust alignment', '300–350 nits calibrated panel • OSD brightness levels', 'Includes fresh ribbon & thermal kapton insulation'];
+      }
+      if (cat.includes('power') || id.includes('usbc') || id.includes('bat')) {
+        return ['USB-C 5V/2A PD-safe charge controller', 'Overcharge / thermal protection IC + Li-Po cell', 'Precision CNC-trimmed port opening'];
+      }
+      if (cat.includes('audio') || id.includes('amp') || id.includes('recap')) {
+        return ['Low-noise Class-D audio amplifier stage', 'Fresh electrolytic/tantalum rail capacitors', 'Bench-tested speaker & headphone jack sweep'];
+      }
+      if (cat.includes('storage') || id.includes('cfw') || id.includes('flash') || id.includes('sd')) {
+        return ['Pre-configured microSD / flash cart architecture', 'Verified read/write stability & save retention', 'Clean firmware setup with backup partition'];
+      }
+      if (cat.includes('chassis') || id.includes('shell') || id.includes('lens') || id.includes('tact')) {
+        return ['Precision-molded shell / tactile switch assembly', 'Ultrasonic cleaning of OEM internal brackets', 'Full button actuation & D-pad diagonal QA test'];
+      }
+      return ['Studio-sourced OEM-grade component', 'ESD-safe installation & ultrasonic board prep', 'Covered by 1-year workmanship warranty'];
+    }
+
+    function updateQueueLoadIndicator() {
+      const textEl = document.getElementById('queueLoadText');
+      const benchEl = document.getElementById('queueBenchStart');
+      const dotEl = document.getElementById('queueLoadDot');
+      if (!textEl || !benchEl || !dotEl) return;
+      const activeCount = (appState.tickets || []).filter(
+        t => t.status !== 'Ready for Pickup' && t.status !== 'Awaiting Email Confirmation'
+      ).length;
+      textEl.textContent = `${activeCount} Active ${activeCount === 1 ? 'Build' : 'Builds'} in Queue`;
+      if (activeCount <= 2) {
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        benchEl.className = 'font-mono text-emerald-400 font-semibold';
+        benchEl.textContent = 'Bench Start: 24–48h';
+      } else if (activeCount <= 5) {
+        dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        benchEl.className = 'font-mono text-amber-400 font-semibold';
+        benchEl.textContent = 'Bench Start: 2–3 Days';
+      } else {
+        dotEl.className = 'w-2 h-2 rounded-full bg-orange-400 shrink-0';
+        benchEl.className = 'font-mono text-orange-400 font-semibold';
+        benchEl.textContent = 'Bench Start: 4–5 Days';
+      }
+    }
+
+    function renderUpgradesGrid() {
+      const selectedConsole = getSelectedConsole();
+      const targetLabel = document.getElementById('upgradeTargetLabel');
+      const grid = document.getElementById('upgradeGrid');
+
+      if (!selectedConsole) {
+        targetLabel.textContent = 'SELECT A CONSOLE FIRST';
+        grid.innerHTML = `
+          <div class="sm:col-span-2 rounded-2xl border border-dashed border-[#2A2A30] bg-[#141417]/60 p-8 text-center">
+            <div class="font-mono text-xs uppercase tracking-wider text-amber-400 mb-1">AWAITING CHASSIS SELECTION</div>
+            <p class="text-sm text-[#A1A1AA]">
+              Choose any of the 18 base consoles in <span class="text-[#F4F4F6] font-medium">Step 01</span> above to inspect compatible IPS displays, USB-C power mods, flash carts, and audio/video upgrades.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const filteredMods = appState.selectedModFilter === 'All'
+        ? selectedConsole.mods
+        : selectedConsole.mods.filter(m => getModCategory(m) === appState.selectedModFilter);
+
+      targetLabel.textContent = `COMPATIBLE WITH ${selectedConsole.name.toUpperCase()}`;
+
+      if (filteredMods.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 rounded-2xl border border-dashed border-[#2A2A30] bg-[#141417]/60 p-8 text-center">
+            <div class="font-mono text-xs uppercase tracking-wider text-amber-400 mb-1">
+              MOD FILTER: ${appState.selectedModFilter.toUpperCase()} // EMPTY
+            </div>
+            <p class="text-sm text-[#A1A1AA] max-w-md mx-auto">
+              No hardware upgrades for <span class="text-[#F4F4F6] font-medium">${selectedConsole.name}</span> are currently categorized under <span class="text-[#F4F4F6] font-medium">${appState.selectedModFilter}</span>. Any upgrade without an assigned category defaults here.
+            </p>
+            <button
+              type="button"
+              onclick="selectModCategory('All')"
+              class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A1A1E] hover:bg-[#222228] text-xs font-mono font-semibold text-emerald-400 border border-[#2A2A30] hover:border-emerald-500/40 transition-colors cursor-pointer"
+            >
+              Show All Upgrades
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredMods.map(mod => {
+        const isChecked = appState.selectedModIds.includes(mod.id);
+        const modCategory = getModCategory(mod);
+        const isSpecOpen = Array.isArray(appState.expandedSpecModIds) && appState.expandedSpecModIds.includes(mod.id);
+        const specsList = getModSpecDetails(mod);
+        return `
+          <div
+            role="button"
+            tabindex="0"
+            onclick="toggleHardwareMod('${mod.id}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleHardwareMod('${mod.id}');}"
+            class="hw-card rounded-2xl p-4 border cursor-pointer flex items-start justify-between gap-3.5 ${
+              isChecked
+                ? 'border-emerald-500 bg-emerald-500/[0.07]'
+                : 'border-[#2A2A30] bg-[#1A1A1E] hover:border-[#3F3F46]'
+            }"
+          >
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <!-- Custom Checkbox -->
+              <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition-colors ${
+                isChecked
+                  ? 'bg-emerald-500 border-emerald-500 text-[#111113]'
+                  : 'bg-[#111113] border-[#3F3F46]'
+              }">
+                ${isChecked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#111113] text-[#A1A1AA] border border-[#2A2A30]">
+                    ${modCategory}
+                  </span>
+                  <span class="font-mono text-[11px] text-amber-400">
+                    ${mod.addDays > 0 ? `+${mod.addDays}d bench` : 'Same-day install'}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); toggleModSpec('${mod.id}')"
+                    class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#111113] hover:bg-[#222228] text-emerald-400 border border-[#2A2A30] hover:border-emerald-500/40 cursor-pointer transition-colors"
+                  >
+                    ${isSpecOpen ? 'Specs ▴' : 'Specs ▾'}
+                  </button>
+                </div>
+                <h4 class="font-semibold text-sm text-[#F4F4F6] mt-1.5">${mod.name}</h4>
+                <p class="text-xs text-[#A1A1AA] mt-1 leading-relaxed">${mod.detail}</p>
+                ${isSpecOpen ? `
+                  <ul class="mt-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] p-2.5 space-y-1 text-[11px] font-mono text-[#A1A1AA]">
+                    ${specsList.map(sp => `<li class="flex items-start gap-1.5"><span class="text-emerald-400">•</span><span>${escapeHtml(sp)}</span></li>`).join('')}
+                  </ul>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="font-mono text-sm font-bold shrink-0 ${isChecked ? 'text-emerald-400' : 'text-[#F4F4F6]'}">
+              +$${mod.price}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function calculateBuildTotals() {
+      const selectedConsole = getSelectedConsole();
+      if (!selectedConsole) {
+        return {
+          consoleItem: null,
+          activeMods: [],
+          totalPrice: 0,
+          turnaroundDays: 0
+        };
+      }
+
+      const activeMods = selectedConsole.mods.filter(m => appState.selectedModIds.includes(m.id));
+      const modsPrice = activeMods.reduce((sum, m) => sum + m.price, 0);
+      const modsDays = activeMods.reduce((sum, m) => sum + m.addDays, 0);
+
+      return {
+        consoleItem: selectedConsole,
+        activeMods,
+        totalPrice: selectedConsole.basePrice + modsPrice,
+        turnaroundDays: selectedConsole.baseDays + modsDays
+      };
+    }
+
+    function renderBuildSummary() {
+      updateQueueLoadIndicator();
+      const { consoleItem, activeMods, totalPrice, turnaroundDays } = calculateBuildTotals();
+      const summaryBaseRow = document.getElementById('summaryBaseRow');
+      const summaryModsList = document.getElementById('summaryModsList');
+      const summaryModCount = document.getElementById('summaryModCount');
+      const summaryTurnaround = document.getElementById('summaryTurnaround');
+      const summaryTotalPrice = document.getElementById('summaryTotalPrice');
+
+      if (!consoleItem) {
+        summaryBaseRow.innerHTML = `
+          <span class="text-sm text-[#A1A1AA] italic">No console selected yet</span>
+          <span class="font-mono text-sm text-[#A1A1AA]">—</span>
+        `;
+        summaryModCount.textContent = '0 mods';
+        summaryModsList.innerHTML = `<p class="text-xs text-[#A1A1AA] italic">Select a console in Step 01 to view compatible upgrades.</p>`;
+        summaryTurnaround.textContent = '—';
+        summaryTotalPrice.textContent = '$0';
+        return;
+      }
+
+      summaryBaseRow.innerHTML = `
+        <div>
+          <div class="text-sm font-semibold text-[#F4F4F6]">${consoleItem.name}</div>
+          <div class="font-mono text-[11px] text-[#A1A1AA]">Refurbished &amp; Cleaned Chassis</div>
+        </div>
+        <span class="font-mono text-sm font-semibold text-[#F4F4F6]">$${consoleItem.basePrice}</span>
+      `;
+
+      summaryModCount.textContent = `${activeMods.length} mod${activeMods.length === 1 ? '' : 's'}`;
+
+      if (activeMods.length === 0) {
+        summaryModsList.innerHTML = `<p class="text-xs text-[#A1A1AA] italic">Stock restoration only — select upgrades in Step 02 to customize.</p>`;
+      } else {
+        summaryModsList.innerHTML = activeMods.map(mod => `
+          <div class="flex items-center justify-between gap-2 text-xs bg-[#111113] px-3 py-2 rounded-lg border border-[#2A2A30]">
+            <span class="text-[#F4F4F6] truncate">${mod.name}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-emerald-400">+$${mod.price}</span>
+              <button type="button" onclick="toggleHardwareMod('${mod.id}')" title="Remove mod" class="text-[#A1A1AA] hover:text-red-400 font-mono cursor-pointer">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      summaryTurnaround.textContent = `${turnaroundDays} Business Days`;
+      summaryTotalPrice.textContent = `$${totalPrice}`;
+    }
+
+    function renderConfigurator() {
+      renderBrandFilterBar();
+      renderBaseConsoleGrid();
+      renderModFilterBar();
+      renderUpgradesGrid();
+      renderBuildSummary();
+    }
+
+    // ---------------------------------------------------------
+    // 5. NON-GUESSABLE TICKET ID & ORDER SUBMISSION
+    // ---------------------------------------------------------
+    function generateUniqueTicketId() {
+      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const existingIds = new Set(appState.tickets.map(t => t.id.toUpperCase()));
+
+      for (let attempt = 0; attempt < 50; attempt++) {
+        let code = '';
+        if (window.crypto && window.crypto.getRandomValues) {
+          const randomBytes = new Uint8Array(4);
+          window.crypto.getRandomValues(randomBytes);
+          for (let i = 0; i < 4; i++) {
+            code += chars[randomBytes[i] % chars.length];
+          }
+        } else {
+          for (let i = 0; i < 4; i++) {
+            code += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+
+        const candidateId = `MOD-${code}`;
+        if (!existingIds.has(candidateId)) {
+          return candidateId;
+        }
+      }
+
+      return `MOD-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    }
+
+    let checkoutCaptchaVerified = false;
+    let checkoutTurnstileToken = null;
+    let checkoutTurnstileWidgetId = null;
+
+    function isTurnstileConfigured() {
+      return Boolean(window.ObsidianDB && window.ObsidianDB.getTurnstileSiteKey && window.ObsidianDB.getTurnstileSiteKey());
+    }
+
+    function initCheckoutTurnstile() {
+      if (!isTurnstileConfigured()) return;
+      const mount = document.getElementById('turnstileCheckoutMount');
+      const fallbackBox = document.getElementById('captchaWidgetBox');
+      if (!mount) return;
+      if (fallbackBox) fallbackBox.classList.add('hidden');
+      mount.classList.remove('hidden');
+
+      const tryRender = () => {
+        if (window.turnstile && typeof window.turnstile.render === 'function') {
+          if (checkoutTurnstileWidgetId !== null) {
+            window.turnstile.reset(checkoutTurnstileWidgetId);
+          } else {
+            checkoutTurnstileWidgetId = window.turnstile.render(mount, {
+              sitekey: window.ObsidianDB.getTurnstileSiteKey(),
+              theme: 'dark',
+              callback: (token) => {
+                checkoutTurnstileToken = token;
+                checkoutCaptchaVerified = true;
+              },
+              'expired-callback': () => {
+                checkoutTurnstileToken = null;
+                checkoutCaptchaVerified = false;
+              }
+            });
+          }
+        } else {
+          setTimeout(tryRender, 250);
+        }
+      };
+      tryRender();
+    }
+    let activeCaptchaChallenge = null;
+    let selectedCaptchaTiles = new Set();
+
+    const CAPTCHA_TILE_BANK = [
+      {
+        cat: 'handheld',
+        label: 'Retro Handheld',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="7" width="28" height="50" rx="4" fill="#18181B"/><rect x="22" y="12" width="20" height="17" rx="2" class="fill-emerald-500/20 stroke-emerald-400"/><path d="M24 38h6M27 35v6" stroke-linecap="round"/><circle cx="39" cy="39" r="2" fill="currentColor"/><circle cx="34.5" cy="42.5" r="2" fill="currentColor"/></svg>`
+      },
+      {
+        cat: 'handheld',
+        label: 'Wide Handheld',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="18" width="50" height="28" rx="8" fill="#18181B"/><rect x="20" y="22" width="24" height="19" rx="2" class="fill-emerald-500/20 stroke-emerald-400"/><path d="M12 29h5M14.5 26.5v5" stroke-linecap="round"/><circle cx="50" cy="28" r="2" fill="currentColor"/><circle cx="47" cy="32" r="2" fill="currentColor"/></svg>`
+      },
+      {
+        cat: 'handheld',
+        label: 'Clamshell Console',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="17" y="8" width="30" height="22" rx="3" fill="#18181B"/><rect x="20" y="11" width="24" height="16" rx="1.5" class="fill-emerald-500/20 stroke-emerald-400"/><rect x="16" y="30" width="32" height="3" rx="1"/><rect x="17" y="33" width="30" height="23" rx="3" fill="#18181B"/><path d="M22 43h5M24.5 40.5v5" stroke-linecap="round"/><circle cx="40" cy="43" r="2" fill="currentColor"/></svg>`
+      },
+      {
+        cat: 'chip',
+        label: 'Microchip PCB',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-amber-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="18" width="28" height="28" rx="4" fill="#18181B"/><rect x="25" y="25" width="14" height="14" rx="2" class="fill-amber-500/20 stroke-amber-400"/><path d="M24 10v8M32 10v8M40 10v8M24 46v8M32 46v8M40 46v8M10 24h8M10 32h8M10 40h8M46 24h8M46 32h8M46 40h8" stroke-linecap="round"/></svg>`
+      },
+      {
+        cat: 'chip',
+        label: 'Circuit Module',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-amber-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="14" width="36" height="36" rx="3" fill="#18181B"/><circle cx="23" cy="23" r="3" class="fill-amber-500/30"/><circle cx="41" cy="41" r="3" class="fill-amber-500/30"/><path d="M26 23h15v15M23 26v15h15" stroke-linecap="round"/></svg>`
+      },
+      {
+        cat: 'chip',
+        label: 'Processor Die',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-amber-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="16" y="16" width="32" height="32" rx="4" fill="#18181B"/><path d="M22 26h20M22 32h20M22 38h12" stroke-linecap="round"/><path d="M26 10v6M38 10v6M26 48v6M38 48v6M10 26h6M10 38h6M48 26h6M48 38h6" stroke-linecap="round"/></svg>`
+      },
+      {
+        cat: 'battery',
+        label: 'Li-Po Battery',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-sky-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="20" width="32" height="24" rx="4" fill="#18181B"/><path d="M46 27h4v10h-4" /><path d="M31 25l-5 8h6l-3 7" stroke-linecap="round" stroke-linejoin="round" class="stroke-sky-400"/></svg>`
+      },
+      {
+        cat: 'battery',
+        label: 'Power Cell',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-sky-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="20" y="14" width="24" height="38" rx="4" fill="#18181B"/><rect x="27" y="9" width="10" height="5" rx="1"/><rect x="25" y="24" width="14" height="6" rx="1" class="fill-sky-400/30"/><rect x="25" y="34" width="14" height="6" rx="1" class="fill-sky-400/30"/></svg>`
+      },
+      {
+        cat: 'other',
+        label: 'Headphones',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-[#A1A1AA]" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 34v-4a18 18 0 0136 0v4"/><rect x="10" y="32" width="8" height="16" rx="4" fill="#18181B"/><rect x="46" y="32" width="8" height="16" rx="4" fill="#18181B"/></svg>`
+      },
+      {
+        cat: 'other',
+        label: 'Camera',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-[#A1A1AA]" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="20" width="44" height="28" rx="5" fill="#18181B"/><path d="M23 20l3-6h12l3 6"/><circle cx="32" cy="34" r="8"/></svg>`
+      },
+      {
+        cat: 'other',
+        label: 'Coffee Mug',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-[#A1A1AA]" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 22h26v18a10 10 0 01-10 10h-6a10 10 0 01-10-10V22z" fill="#18181B"/><path d="M42 26h5a5 5 0 010 10h-5"/></svg>`
+      },
+      {
+        cat: 'other',
+        label: 'Wristwatch',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-[#A1A1AA]" fill="none" stroke="currentColor" stroke-width="2"><rect x="24" y="8" width="16" height="10" rx="2"/><rect x="24" y="46" width="16" height="10" rx="2"/><circle cx="32" cy="32" r="14" fill="#18181B"/><path d="M32 25v7l5 3" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    const CAPTCHA_PROMPTS = [
+      { cat: 'handheld', title: 'Handheld Consoles' },
+      { cat: 'chip', title: 'Microchips & PCBs' },
+      { cat: 'battery', title: 'Batteries & Power' }
+    ];
+
+    function resetCaptchaWidget() {
+      checkoutCaptchaVerified = false;
+      checkoutTurnstileToken = null;
+      if (isTurnstileConfigured() && window.turnstile && checkoutTurnstileWidgetId !== null) {
+        try { window.turnstile.reset(checkoutTurnstileWidgetId); } catch (e) {}
+      }
+      const box = document.getElementById('captchaWidgetBox');
+      const btn = document.getElementById('captchaCheckboxBtn');
+      const icon = document.getElementById('captchaCheckIcon');
+      const spinner = document.getElementById('captchaSpinner');
+      const label = document.getElementById('captchaWidgetLabel');
+      if (icon) icon.classList.add('hidden');
+      if (spinner) spinner.classList.add('hidden');
+      if (btn) btn.className = 'w-7 h-7 rounded-md bg-[#1A1A1E] border-2 border-[#3F3F46] hover:border-emerald-500 flex items-center justify-center transition-colors cursor-pointer shrink-0';
+      if (box) box.className = 'rounded-xl bg-[#111113] border border-[#2A2A30] px-3.5 py-3 flex items-center justify-between gap-3';
+      if (label) label.textContent = "I'm not a robot";
+    }
+
+    function openCaptchaChallenge() {
+      if (checkoutCaptchaVerified) return;
+      const spinner = document.getElementById('captchaSpinner');
+      if (spinner) spinner.classList.remove('hidden');
+      setTimeout(() => {
+        if (spinner) spinner.classList.add('hidden');
+        loadNewCaptchaChallenge();
+        document.getElementById('captchaChallengeModal')?.classList.remove('hidden');
+      }, 250);
+    }
+
+    function closeCaptchaChallenge() {
+      document.getElementById('captchaChallengeModal')?.classList.add('hidden');
+    }
+
+    function loadNewCaptchaChallenge() {
+      selectedCaptchaTiles = new Set();
+      document.getElementById('captchaModalError')?.classList.add('hidden');
+
+      const prompt = CAPTCHA_PROMPTS[Math.floor(Math.random() * CAPTCHA_PROMPTS.length)];
+      const matching = CAPTCHA_TILE_BANK.filter(t => t.cat === prompt.cat);
+      const nonMatching = CAPTCHA_TILE_BANK.filter(t => t.cat !== prompt.cat);
+
+      const tiles = [];
+      // Ensure 3 or 4 matching tiles
+      const targetCount = 3 + (Math.random() > 0.5 ? 1 : 0);
+      for (let i = 0; i < targetCount; i++) {
+        tiles.push({ ...matching[i % matching.length], isMatch: true });
+      }
+      while (tiles.length < 9) {
+        const pick = nonMatching[Math.floor(Math.random() * nonMatching.length)];
+        tiles.push({ ...pick, isMatch: false });
+      }
+
+      // Shuffle tiles
+      for (let i = tiles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+      }
+
+      activeCaptchaChallenge = { prompt, tiles };
+      const titleEl = document.getElementById('captchaTargetTitle');
+      if (titleEl) titleEl.textContent = prompt.title;
+
+      const grid = document.getElementById('captchaTileGrid');
+      if (!grid) return;
+      grid.innerHTML = tiles.map((t, idx) => `
+        <button
+          type="button"
+          onclick="toggleCaptchaTile(${idx})"
+          id="captchaTile_${idx}"
+          class="relative aspect-square rounded-xl bg-[#1A1A1E] border-2 border-[#2A2A30] hover:border-[#3F3F46] flex flex-col items-center justify-center gap-1 p-2 transition-all cursor-pointer overflow-hidden"
+        >
+          ${t.svg}
+          <span class="font-mono text-[9px] text-[#A1A1AA] truncate max-w-full">${t.label}</span>
+          <span id="captchaTileCheck_${idx}" class="hidden absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-[#111113] flex items-center justify-center text-xs font-bold shadow">✓</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleCaptchaTile(idx) {
+      const btn = document.getElementById(`captchaTile_${idx}`);
+      const badge = document.getElementById(`captchaTileCheck_${idx}`);
+      if (!btn || !badge) return;
+      if (selectedCaptchaTiles.has(idx)) {
+        selectedCaptchaTiles.delete(idx);
+        btn.classList.remove('border-emerald-500', 'bg-emerald-500/10', 'scale-95');
+        btn.classList.add('border-[#2A2A30]');
+        badge.classList.add('hidden');
+      } else {
+        selectedCaptchaTiles.add(idx);
+        btn.classList.remove('border-[#2A2A30]');
+        btn.classList.add('border-emerald-500', 'bg-emerald-500/10', 'scale-95');
+        badge.classList.remove('hidden');
+      }
+    }
+
+    function verifyCaptchaSelection() {
+      if (!activeCaptchaChallenge) return;
+      const tiles = activeCaptchaChallenge.tiles;
+      const allCorrect = tiles.every((t, idx) =>
+        t.isMatch ? selectedCaptchaTiles.has(idx) : !selectedCaptchaTiles.has(idx)
+      );
+
+      if (!allCorrect) {
+        document.getElementById('captchaModalError')?.classList.remove('hidden');
+        setTimeout(() => loadNewCaptchaChallenge(), 650);
+        return;
+      }
+
+      checkoutCaptchaVerified = true;
+      closeCaptchaChallenge();
+      const box = document.getElementById('captchaWidgetBox');
+      const btn = document.getElementById('captchaCheckboxBtn');
+      const icon = document.getElementById('captchaCheckIcon');
+      const label = document.getElementById('captchaWidgetLabel');
+      if (icon) icon.classList.remove('hidden');
+      if (btn) btn.className = 'w-7 h-7 rounded-md bg-emerald-500/15 border-2 border-emerald-500 flex items-center justify-center shrink-0';
+      if (box) box.className = 'rounded-xl bg-emerald-500/5 border border-emerald-500/40 px-3.5 py-3 flex items-center justify-between gap-3';
+      if (label) label.textContent = "Verified — I'm not a robot";
+      document.getElementById('formErrorBanner')?.classList.add('hidden');
+    }
+
+    function handleBuildSubmit(event) {
+      event.preventDefault();
+
+      const nameInput = document.getElementById('customerName');
+      const contactInput = document.getElementById('customerContact');
+      const errorBanner = document.getElementById('formErrorBanner');
+
+      const customerName = nameInput.value.trim();
+      const contact = contactInput.value.trim();
+      const { consoleItem, activeMods, totalPrice, turnaroundDays } = calculateBuildTotals();
+
+      if (!consoleItem) {
+        errorBanner.textContent = 'Please select a base console chassis in Step 01 before submitting your build.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (!customerName || !contact) {
+        errorBanner.textContent = 'Please provide both your name and email address.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+        errorBanner.textContent = 'Please enter a valid email address (Discord handles are not accepted).';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (!checkoutCaptchaVerified) {
+        errorBanner.textContent = 'Please complete the "I\'m not a robot" verification before submitting.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      errorBanner.classList.add('hidden');
+
+      const activeSession = getActivePortalSession();
+      const newTicketId = generateUniqueTicketId();
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const isLiveDb = Boolean(window.ObsidianDB && window.ObsidianDB.isEnabled());
+      const confirmationToken = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const initialStage = isLiveDb ? 'Awaiting Email Confirmation' : 'Parts Sourcing';
+      const initialNote = isLiveDb
+        ? `Confirmation email sent to ${contact}. Click Confirm Order in your email to enter Parts Sourcing.`
+        : 'Build ticket received. Component allocation and studio chassis inspection queued.';
+
+      const newTicket = {
+        id: newTicketId,
+        ownerUsername: activeSession && activeSession.username ? activeSession.username : null,
+        customerName,
+        contact,
+        consoleId: consoleItem.id,
+        consoleName: consoleItem.name,
+        basePrice: consoleItem.basePrice,
+        mods: activeMods.map(m => ({
+          id: m.id,
+          name: m.name,
+          price: m.price,
+          addDays: m.addDays
+        })),
+        totalPrice,
+        turnaroundDays,
+        status: initialStage,
+        techNote: initialNote,
+        techNotesHistory: [
+          {
+            note: initialNote,
+            stage: initialStage,
+            timestamp: new Date().toISOString()
+          }
+        ],
+        confirmationToken,
+        confirmedAt: isLiveDb ? null : new Date().toISOString(),
+        createdAt: todayStr
+      };
+
+      appState.tickets.unshift(newTicket);
+      appState.lastCreatedTicketId = newTicketId;
+      saveTicketsToStorage();
+      if (window.ObsidianDB) window.ObsidianDB.upsertTicket(newTicket, checkoutTurnstileToken);
+
+      nameInput.value = '';
+      contactInput.value = '';
+      resetCaptchaWidget();
+      syncStorefrontSessionBadge();
+
+      const confirmBox = document.getElementById('orderConfirmationBox');
+      const confirmedIdEl = document.getElementById('confirmedTicketId');
+      const confirmedIdInlineEl = document.getElementById('confirmedTicketIdInline');
+      const trackBtn = document.getElementById('trackCreatedTicketBtn');
+
+      confirmedIdEl.textContent = `#${newTicketId}`;
+      confirmedIdInlineEl.textContent = `#${newTicketId}`;
+      const emailNoticeEl = document.getElementById('orderConfirmationEmailNotice');
+      if (emailNoticeEl) emailNoticeEl.classList.toggle('hidden', !isLiveDb);
+      const resendBtn = document.getElementById('resendOrderConfirmBtn');
+      if (resendBtn) resendBtn.onclick = () => resendTicketConfirmationEmail(newTicketId);
+      trackBtn.onclick = () => quickTrackDemo(newTicketId, contact);
+      confirmBox.classList.remove('hidden');
+
+      renderQuickTrackPills();
+      showToast(`Commission #${newTicketId} logged! Save your private ticket code.`, 'emerald');
+    }
+
+
+    async function resendTicketConfirmationEmail(ticketId) {
+      const ticket = appState.tickets.find(t => t.id === ticketId);
+      if (!ticket || !window.ObsidianDB || !window.ObsidianDB.isEnabled()) return;
+      const res = await window.ObsidianDB.resendOrderConfirmation(ticket);
+      if (res.error) {
+        showToast(res.error, 'amber');
+      } else {
+        showToast(`Order confirmation email re-sent to ${ticket.contact}`, 'emerald');
+      }
+    }
+
+
+    function printTicketReceipt(ticketId) {
+      const pool = appState.tickets;
+      const ticket = pool.find(t => t && String(t.id).toUpperCase() === String(ticketId || '').toUpperCase());
+      if (!ticket) {
+        if (typeof showToast === 'function') showToast('Ticket not found for receipt.', 'amber');
+        return;
+      }
+      const sheet = document.getElementById('printableReceiptSheet');
+      if (!sheet) return;
+
+      const mods = Array.isArray(ticket.mods) ? ticket.mods : [];
+      const modsTotal = mods.reduce((sum, m) => sum + (Number(m.price) || 0), 0);
+      const baseEstimate = Math.max(0, (Number(ticket.totalPrice) || 0) - modsTotal);
+      const safe = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const note = ticket.techNote || (Array.isArray(ticket.techNotesHistory) && ticket.techNotesHistory.length > 0 ? ticket.techNotesHistory[ticket.techNotesHistory.length - 1].note : 'Awaiting technician log entry.');
+
+      sheet.innerHTML = `
+        <div style="border: 1px solid #d4d4d8; border-radius: 12px; padding: 28px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #18181b; padding-bottom: 16px; margin-bottom: 20px;">
+            <div>
+              <div style="font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;" class="receipt-muted">OBSIDIAN MODWORKS // CUSTOM HANDHELD STUDIO</div>
+              <h1 style="font-size: 22px; font-weight: 800; margin: 4px 0 0 0;">Build Commission Receipt</h1>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700;">#${safe(ticket.id)}</div>
+              <div class="receipt-badge" style="display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-family: ui-monospace, monospace; font-size: 11px;">${safe(ticket.status)}</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 13px;">
+            <div>
+              <div class="receipt-muted" style="font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase;">Commissioned By</div>
+              <div style="font-weight: 600; margin-top: 2px;">${safe(ticket.customerName)}</div>
+              <div class="receipt-muted" style="font-size: 12px;">${safe(ticket.contact)}</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="receipt-muted" style="font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase;">Logged Date &amp; Turnaround</div>
+              <div style="font-weight: 600; margin-top: 2px;">${safe(ticket.createdAt || 'N/A')}</div>
+              <div class="receipt-muted" style="font-size: 12px;">Est. ${safe(ticket.turnaroundDays || 3)} Business Days</div>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid #d4d4d8; border-bottom: 1px solid #d4d4d8; padding: 14px 0; margin-bottom: 18px;">
+            <div class="receipt-muted" style="font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase; margin-bottom: 8px;">Hardware &amp; Upgrade Manifest</div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+              <tbody>
+                <tr>
+                  <td style="padding: 6px 0; font-weight: 600;">Base Platform: ${safe(ticket.consoleName)}</td>
+                  <td style="padding: 6px 0; text-align: right; font-family: ui-monospace, monospace;">$${baseEstimate}</td>
+                </tr>
+                ${mods.map(m => `
+                  <tr>
+                    <td style="padding: 5px 0;">+ ${safe(m.name)}</td>
+                    <td style="padding: 5px 0; text-align: right; font-family: ui-monospace, monospace;">$${Number(m.price) || 0}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot>
+                <tr style="border-top: 2px solid #18181b;">
+                  <td style="padding: 10px 0 0 0; font-weight: 800; font-size: 15px;">Total Commission</td>
+                  <td style="padding: 10px 0 0 0; text-align: right; font-family: ui-monospace, monospace; font-weight: 800; font-size: 17px;">$${Number(ticket.totalPrice) || 0}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div style="background: #f4f4f5; border: 1px solid #d4d4d8; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+            <div class="receipt-muted" style="font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase; margin-bottom: 4px;">Latest Technician Workbench Note</div>
+            <div style="font-size: 12.5px; line-height: 1.5;">${safe(note)}</div>
+          </div>
+
+          <div class="receipt-muted" style="display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 10px;">
+            <span>Printed ${new Date().toLocaleString()}</span>
+            <span>Obsidian Modworks • Track at ?ticket=${encodeURIComponent(ticket.id)}</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function copyConfirmedTicketId() {
+      if (!appState.lastCreatedTicketId) return;
+      const textToCopy = `#${appState.lastCreatedTicketId}`;
+
+      const tempInput = document.createElement('input');
+      tempInput.value = textToCopy;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${textToCopy} to clipboard`, 'emerald');
+      } catch (err) {
+        showToast(`Ticket ID: ${textToCopy}`, 'emerald');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // ---------------------------------------------------------
+    // 6. TRACK MY BUILD LOOKUP & PROGRESS STEPPER
+    // ---------------------------------------------------------
+    function normalizeTicketQuery(rawInput) {
+      let cleaned = rawInput.trim().toUpperCase();
+      if (cleaned.startsWith('#')) {
+        cleaned = cleaned.slice(1);
+      }
+      if (!cleaned.startsWith('MOD-') && /^[A-Z0-9]{3,6}$/.test(cleaned)) {
+        cleaned = `MOD-${cleaned}`;
+      }
+      return cleaned;
+    }
+
+    function renderQuickTrackPills() {
+      const container = document.getElementById('recentTicketsQuickBar');
+      const publicDemoIds = new Set(['MOD-101', 'MOD-102']);
+      const demoTickets = appState.tickets.filter(t => publicDemoIds.has(t.id.toUpperCase()));
+
+      if (demoTickets.length === 0) {
+        container.innerHTML = `<span class="font-mono text-[11px] text-[#A1A1AA]">ENTER YOUR PRIVATE TICKET CODE ABOVE</span>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <span class="font-mono text-[11px]">PUBLIC DEMO TICKETS:</span>
+        ${demoTickets.map(t => `
+          <button
+            type="button"
+            onclick="quickTrackDemo('${t.id}')"
+            class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-[#1A1A1E] hover:bg-[#222228] text-emerald-400 border border-[#2A2A30] transition-colors cursor-pointer"
+          >
+            #${t.id}
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function quickTrackDemo(ticketId, email = '') {
+      const input = document.getElementById('ticketLookupInput');
+      const emailInput = document.getElementById('ticketLookupEmail');
+      input.value = ticketId;
+      if (emailInput) emailInput.value = email || '';
+      inspectTicketById(ticketId, email);
+      document.getElementById('tracker').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleTrackLookup(event) {
+      event.preventDefault();
+      const raw = document.getElementById('ticketLookupInput').value;
+      const email = (document.getElementById('ticketLookupEmail')?.value || '').trim();
+      if (!raw.trim()) return;
+      inspectTicketById(raw, email);
+    }
+
+    async function inspectTicketById(rawQuery, rawEmail = '') {
+      const normalizedId = normalizeTicketQuery(rawQuery);
+      const normalizedEmail = String(rawEmail || '').trim().toLowerCase();
+      const isPublicDemo = normalizedId === 'MOD-101' || normalizedId === 'MOD-102';
+      let ticket = appState.tickets.find(t => t.id.toUpperCase() === normalizedId);
+
+      if (ticket && !isPublicDemo) {
+        const activeSession = getActivePortalSession();
+        const isAllowedSession = activeSession && (
+          activeSession.role === 'admin' ||
+          doesTicketBelongToUser(ticket, activeSession)
+        );
+        const emailMatches = normalizedEmail && String(ticket.contact || '').trim().toLowerCase() === normalizedEmail;
+        if (!isAllowedSession && !emailMatches) {
+          ticket = null;
+        }
+      }
+
+      if (!ticket && window.ObsidianDB && window.ObsidianDB.isEnabled()) {
+        ticket = await window.ObsidianDB.trackTicket(normalizedId, normalizedEmail || null);
+        if (ticket && !appState.tickets.some(t => t.id.toUpperCase() === ticket.id.toUpperCase())) {
+          appState.tickets.unshift(ticket);
+        }
+      }
+
+      const errorEl = document.getElementById('trackerErrorMsg');
+      const resultCard = document.getElementById('trackerResultCard');
+
+      if (!ticket) {
+        appState.activeTrackedTicketId = null;
+        resultCard.classList.add('hidden');
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      appState.activeTrackedTicketId = ticket.id;
+      errorEl.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      document.getElementById('trackResId').textContent = `#${ticket.id}`;
+      document.getElementById('trackResConsole').textContent = ticket.consoleName;
+      document.getElementById('trackResCustomer').textContent = `Commissioned by ${ticket.customerName} • Logged ${ticket.createdAt}`;
+      document.getElementById('trackResPrice').textContent = `$${ticket.totalPrice}`;
+      document.getElementById('trackResTurnaround').textContent = `Est. ${ticket.turnaroundDays} Business Days`;
+      const noteHistory = getTicketNoteHistory(ticket);
+      appState.activeTrackNoteIdx = Math.max(0, noteHistory.length - 1);
+      renderTrackerActiveNote(ticket);
+
+      const badgeEl = document.getElementById('trackResBadge');
+      badgeEl.textContent = ticket.status;
+      if (ticket.status === 'Ready for Pickup') {
+        badgeEl.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else if (ticket.status === 'QA & Stress Test') {
+        badgeEl.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/35';
+      } else if (ticket.status === 'Parts Sourcing') {
+        badgeEl.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35';
+      } else if (ticket.status === 'Awaiting Email Confirmation') {
+        badgeEl.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-zinc-500/15 text-zinc-300 border border-zinc-500/35';
+      } else {
+        badgeEl.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
+      }
+
+      const currentStageIdx = PIPELINE_STAGES.indexOf(ticket.status);
+      const stepperEl = document.getElementById('trackProgressStepper');
+      stepperEl.innerHTML = PIPELINE_STAGES.map((stageName, idx) => {
+        const isCompleted = idx < currentStageIdx || (idx === 3 && currentStageIdx === 3);
+        const isCurrent = idx === currentStageIdx && currentStageIdx !== 3;
+
+        let cardBorder = 'border-[#2A2A30] bg-[#111113]/70';
+        let dotClass = 'bg-[#2A2A30] text-[#A1A1AA]';
+        let statusTag = 'PENDING';
+        let statusTagColor = 'text-[#52525B]';
+
+        if (isCompleted) {
+          cardBorder = 'border-emerald-500/40 bg-emerald-500/[0.06]';
+          dotClass = 'bg-emerald-500 text-[#111113]';
+          statusTag = 'COMPLETE';
+          statusTagColor = 'text-emerald-400';
+        } else if (isCurrent) {
+          cardBorder = 'border-amber-500/60 bg-amber-500/[0.08]';
+          dotClass = 'bg-amber-500 text-[#111113] step-active-ring';
+          statusTag = 'ACTIVE STAGE';
+          statusTagColor = 'text-amber-400';
+        }
+
+        return `
+          <div class="rounded-xl p-4 border ${cardBorder} flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-6 h-6 rounded-full font-mono text-xs font-bold flex items-center justify-center ${dotClass}">
+                ${isCompleted ? '✓' : idx + 1}
+              </span>
+              <span class="font-mono text-[10px] font-semibold tracking-wider ${statusTagColor}">
+                ${statusTag}
+              </span>
+            </div>
+            <div class="text-sm font-semibold ${isCompleted || isCurrent ? 'text-[#F4F4F6]' : 'text-[#A1A1AA]'}">
+              ${stageName}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const modsListEl = document.getElementById('trackResModsList');
+      const baseLine = `
+        <li class="flex items-center justify-between py-2 px-3 rounded-lg bg-[#111113] border border-[#2A2A30]">
+          <span class="text-[#F4F4F6] font-medium">${ticket.consoleName} (Base Chassis)</span>
+          <span class="font-mono text-xs text-[#A1A1AA]">$${ticket.basePrice}</span>
+        </li>
+      `;
+
+      const modLines = ticket.mods.length > 0
+        ? ticket.mods.map(m => `
+            <li class="flex items-center justify-between py-2 px-3 rounded-lg bg-[#111113] border border-[#2A2A30]">
+              <span class="text-[#F4F4F6]">+ ${m.name}</span>
+              <span class="font-mono text-xs text-emerald-400">+$${m.price}</span>
+            </li>
+          `).join('')
+        : `<li class="text-xs text-[#A1A1AA] italic px-1">Stock restoration only (no extra mods)</li>`;
+
+      modsListEl.innerHTML = baseLine + modLines;
+
+      const photosSection = document.getElementById('trackResPhotosSection');
+      const photosGrid = document.getElementById('trackResPhotosGrid');
+      const photos = Array.isArray(ticket.photos) ? ticket.photos : [];
+      if (photosSection && photosGrid) {
+        if (photos.length > 0) {
+          photosSection.classList.remove('hidden');
+          photosGrid.innerHTML = photos.map((p, idx) => `
+            <button type="button" onclick="openPhotoLightbox('${String(p.url || '').replace(/'/g, "\'")}', '${String(p.name || 'Bench Photo #' + (idx + 1)).replace(/'/g, "\'")}')" class="group relative aspect-video rounded-xl overflow-hidden bg-[#111113] border border-[#2A2A30] hover:border-emerald-500/60 transition-colors cursor-pointer">
+              <img src="${p.url}" alt="${p.name || 'Bench photo'}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </button>
+          `).join('');
+        } else {
+          photosSection.classList.add('hidden');
+          photosGrid.innerHTML = '';
+        }
+      }
+    }
+
+
+    function renderTrackerActiveNote(ticket) {
+      const history = getTicketNoteHistory(ticket);
+      const noteEl = document.getElementById('trackResTechNote');
+      const tsBadge = document.getElementById('trackNoteTimestampBadge');
+      const stageBadge = document.getElementById('trackNoteStageBadge');
+      const counterEl = document.getElementById('trackNoteCounter');
+      const prevBtn = document.getElementById('trackNotePrevBtn');
+      const nextBtn = document.getElementById('trackNoteNextBtn');
+      if (!noteEl) return;
+
+      if (history.length === 0) {
+        noteEl.textContent = 'Awaiting technician log entry.';
+        if (tsBadge) tsBadge.textContent = 'Pending';
+        if (stageBadge) stageBadge.textContent = ticket?.status || 'Parts Sourcing';
+        if (counterEl) counterEl.textContent = '0 / 0';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        return;
+      }
+
+      const maxIdx = history.length - 1;
+      const idx = Math.min(Math.max(0, Number(appState.activeTrackNoteIdx ?? maxIdx)), maxIdx);
+      appState.activeTrackNoteIdx = idx;
+
+      const entry = history[idx];
+      const prevEntry = idx > 0 ? history[idx - 1] : null;
+      noteEl.textContent = entry.note || 'Awaiting technician log entry.';
+      if (tsBadge) tsBadge.textContent = formatShopeeNoteTime(entry, prevEntry, idx);
+      if (stageBadge) stageBadge.textContent = entry.stage || ticket?.status || 'Parts Sourcing';
+      if (counterEl) counterEl.textContent = `${idx + 1} / ${history.length}`;
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= maxIdx;
+    }
+
+    function prevTrackerNote() {
+      if (!appState.activeTrackedTicketId) return;
+      const ticket = appState.tickets.find(t => t.id === appState.activeTrackedTicketId);
+      if (!ticket) return;
+      if ((appState.activeTrackNoteIdx || 0) > 0) {
+        appState.activeTrackNoteIdx -= 1;
+        renderTrackerActiveNote(ticket);
+      }
+    }
+
+    function nextTrackerNote() {
+      if (!appState.activeTrackedTicketId) return;
+      const ticket = appState.tickets.find(t => t.id === appState.activeTrackedTicketId);
+      if (!ticket) return;
+      const history = getTicketNoteHistory(ticket);
+      if ((appState.activeTrackNoteIdx || 0) < history.length - 1) {
+        appState.activeTrackNoteIdx += 1;
+        renderTrackerActiveNote(ticket);
+      }
+    }
+
+    function openPhotoLightbox(url, caption) {
+      const modal = document.getElementById('photoLightboxModal');
+      const img = document.getElementById('photoLightboxImg');
+      const cap = document.getElementById('photoLightboxCaption');
+      if (!modal || !img) return;
+      img.src = url;
+      if (cap) cap.textContent = caption || '';
+      modal.classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById('photoLightboxModal');
+      if (modal) modal.classList.add('hidden');
+    }
+    // ---------------------------------------------------------
+    // FAQ ACCORDION
+    // ---------------------------------------------------------
+
+
+    function toggleFaqItem(idx) {
+      const body = document.getElementById(`faqBody${idx}`);
+      const icon = document.getElementById(`faqIcon${idx}`);
+      if (!body || !icon) return;
+      const willOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      icon.textContent = willOpen ? '−' : '+';
+    }
+
+    // ---------------------------------------------------------
+    // 7. INITIALIZE APPLICATION ON LOAD
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initCatalogStore();
+      initTicketsStore();
+      syncStorefrontSessionBadge();
+      updateActiveBuildsBadge();
+      renderConfigurator();
+      renderQuickTrackPills();
+      resetCaptchaWidget();
+      initCheckoutTurnstile();
+      // Support ?ticket=MOD-XXX&email=... deep links from confirmation/pickup emails
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const deepTicket = params.get('ticket');
+        const deepEmail = params.get('email') || '';
+        if (deepTicket) {
+          setTimeout(() => quickTrackDemo(deepTicket, deepEmail), 150);
+        }
+      } catch (e) {}
+
+      if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
+        window.ObsidianDB.hydrateFromSupabase().then(res => {
+          if (res && res.connected) {
+            initCatalogStore();
+            initTicketsStore();
+            updateActiveBuildsBadge();
+            renderConfigurator();
+            renderQuickTrackPills();
+          }
+        });
+        window.ObsidianDB.subscribeToTickets(({ eventType, ticket, oldTicket }) => {
+          if (eventType === 'DELETE' && oldTicket) {
+            appState.tickets = appState.tickets.filter(t => t.id !== oldTicket.id);
+          } else if (ticket) {
+            const idx = appState.tickets.findIndex(t => t.id === ticket.id);
+            if (idx >= 0) appState.tickets[idx] = ticket;
+            else appState.tickets.unshift(ticket);
+          }
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(appState.tickets));
+          updateActiveBuildsBadge();
+          renderQuickTrackPills();
+          if (appState.activeTrackedTicketId && ticket && ticket.id === appState.activeTrackedTicketId) {
+            inspectTicketById(ticket.id);
+            showToast(`Live update: #${ticket.id} — ${ticket.status}`, 'emerald');
+          }
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === CATALOG_STORAGE_KEY) {
+          initCatalogStore();
+          if (appState.selectedConsoleId && !CONSOLE_CATALOG.some(c => c.id === appState.selectedConsoleId)) {
+            appState.selectedConsoleId = null;
+            appState.selectedModIds = [];
+          }
+          renderConfigurator();
+        } else if (e.key === STORAGE_KEY) {
+          initTicketsStore();
+          updateActiveBuildsBadge();
+          renderQuickTrackPills();
+        } else if (e.key === SESSION_KEY) {
+          syncStorefrontSessionBadge();
+        }
+      });
+
+      document.getElementById('brandHomeBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+
+  <!-- CAPTCHA 3x3 Image Grid Challenge Modal -->
+  <div id="captchaChallengeModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] shadow-2xl overflow-hidden">
+      <!-- Challenge Header -->
+      <div class="bg-emerald-600 px-5 py-4 text-[#111113]">
+        <div class="text-xs font-medium opacity-90">Select all squares with</div>
+        <div id="captchaTargetTitle" class="text-xl font-extrabold tracking-tight leading-tight mt-0.5">Handheld Consoles</div>
+        <div class="text-[11px] font-medium opacity-85 mt-1">Click verify once there are none left.</div>
+      </div>
+
+      <!-- 3x3 Tile Grid -->
+      <div class="p-3 bg-[#111113]">
+        <div id="captchaTileGrid" class="grid grid-cols-3 gap-2">
+          <!-- Populated via JS -->
+        </div>
+        <div id="captchaModalError" class="hidden mt-2.5 text-center text-xs text-red-400 font-medium">
+          Please try again — select all matching tiles.
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 py-3 bg-[#1A1A1E] border-t border-[#2A2A30] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="loadNewCaptchaChallenge()"
+            title="New challenge"
+            class="p-2 rounded-lg bg-[#111113] hover:bg-[#222228] border border-[#2A2A30] text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onclick="closeCaptchaChallenge()"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+        <button
+          type="button"
+          onclick="verifyCaptchaSelection()"
+          class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+        >
+          Verify
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Printable Build Receipt / Quote Sheet (visible only when printing) -->
+  <div id="printableReceiptSheet" class="hidden" aria-hidden="true"></div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button
+    type="button"
+    id="scrollToTopBtn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    aria-label="Scroll back to top"
+    class="hidden fixed bottom-5 right-5 z-40 px-3.5 py-2 rounded-xl bg-[#1A1A1E]/95 hover:bg-[#222228] text-emerald-400 border border-[#2A2A30] hover:border-emerald-500/40 shadow-xl font-mono text-xs font-semibold backdrop-blur-md transition-all cursor-pointer"
+  >
+    ↑ Top
+  </button>
+  <script>
+    (function () {
+      const scrollBtn = document.getElementById('scrollToTopBtn');
+      if (scrollBtn) {
+        window.addEventListener('scroll', () => {
+          scrollBtn.classList.toggle('hidden', window.scrollY < 420);
+        }, { passive: true });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const lightbox = document.getElementById('photoLightboxModal');
+        if (lightbox && !lightbox.classList.contains('hidden') && typeof closePhotoLightbox === 'function') {
+          closePhotoLightbox();
+        }
+
+      });
+    })();
+  </script>
+</body>
+</html>
