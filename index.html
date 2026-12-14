@@ -783,7 +783,7 @@
               cleanedFamilies.push(DEFAULT_FILTER);
             }
             CONSOLE_FAMILIES = ['All', ...cleanedFamilies];
-            CONSOLE_CATALOG = parsed.consoles;
+            CONSOLE_CATALOG = backfillCatalogModSpecs(parsed.consoles);
             normalizeCatalogFilters(CONSOLE_CATALOG);
             return;
           }

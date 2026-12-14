@@ -575,6 +575,30 @@ const DEFAULT_CONSOLE_CATALOG = [
 
 const INITIAL_SEED_TICKETS = [];
 
+function backfillCatalogModSpecs(consoles) {
+  if (!Array.isArray(consoles)) return consoles;
+  const defaultSpecMap = {};
+  if (typeof DEFAULT_CONSOLE_CATALOG !== 'undefined' && Array.isArray(DEFAULT_CONSOLE_CATALOG)) {
+    DEFAULT_CONSOLE_CATALOG.forEach(dc => {
+      (dc.mods || []).forEach(dm => {
+        if (dm && dm.id && Array.isArray(dm.specs) && dm.specs.length > 0) {
+          defaultSpecMap[dm.id] = dm.specs;
+        }
+      });
+    });
+  }
+  consoles.forEach(c => {
+    if (!c || !Array.isArray(c.mods)) return;
+    c.mods.forEach(m => {
+      if (m && !Array.isArray(m.specs) && m.id && defaultSpecMap[m.id]) {
+        m.specs = [...defaultSpecMap[m.id]];
+      }
+    });
+  });
+  return consoles;
+}
+
+
 function getActivePortalSession() {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY) || safeStorage.getItem(SESSION_KEY);

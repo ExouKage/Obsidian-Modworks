@@ -871,7 +871,7 @@
             adminState.families = parsed.families.includes(DEFAULT_FILTER)
               ? [...parsed.families]
               : [...parsed.families, DEFAULT_FILTER];
-            adminState.catalog = parsed.consoles;
+            adminState.catalog = backfillCatalogModSpecs(parsed.consoles);
             updateWorkbenchTabCounts();
             return;
           }
@@ -2868,14 +2868,16 @@
                     >${escapeHtml(Array.isArray(mod.specs) ? mod.specs.join('\n') : (mod.specs || ''))}</textarea>
                   </div>
 
-                  <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                    <input
-                      type="text"
-                      data-mod-detail="${escapeHtml(modKey)}"
-                      value="${escapeHtml(mod.detail || '')}"
-                      placeholder="Technical upgrade description shown on storefront..."
-                      class="flex-1 px-3 py-1.5 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#A1A1AA] focus:text-[#F4F4F6]"
-                    />
+                  <div>
+                    <label class="block font-mono text-[10px] uppercase text-[#A1A1AA] mb-1">Storefront Description</label>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                      <input
+                        type="text"
+                        data-mod-detail="${escapeHtml(modKey)}"
+                        value="${escapeHtml(mod.detail || '')}"
+                        placeholder="Technical upgrade description shown on storefront..."
+                        class="flex-1 px-3 py-1.5 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#A1A1AA] focus:text-[#F4F4F6]"
+                      />
 
                     <div class="flex items-center gap-2 shrink-0">
                       <button
@@ -2910,6 +2912,7 @@
                           Delete
                         </button>
                       `}
+                    </div>
                     </div>
                   </div>
                 </div>
