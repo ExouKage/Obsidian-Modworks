@@ -259,18 +259,42 @@
       ]);
 
       if (!conRes.error && Array.isArray(conRes.data) && conRes.data.length > 0) {
+        const localSpecsByModId = {};
+        try {
+          const prevRaw = safeStorage.getItem(CATALOG_STORAGE_KEY);
+          if (prevRaw) {
+            const prevParsed = JSON.parse(prevRaw);
+            const prevConsoles = Array.isArray(prevParsed?.consoles)
+              ? prevParsed.consoles
+              : (Array.isArray(prevParsed?.catalog) ? prevParsed.catalog : []);
+            prevConsoles.forEach(pc => {
+              (pc.mods || []).forEach(pm => {
+                if (pm && pm.id && Array.isArray(pm.specs) && pm.specs.length > 0) {
+                  localSpecsByModId[pm.id] = pm.specs.slice();
+                }
+              });
+            });
+          }
+        } catch (e) {}
+
         const modsByConsole = {};
         if (!modRes.error && Array.isArray(modRes.data)) {
           modRes.data.forEach(m => {
             if (!modsByConsole[m.console_id]) modsByConsole[m.console_id] = [];
-            modsByConsole[m.console_id].push({
+            const modObj = {
               id: m.id,
               name: m.name,
               category: m.category || 'Unassigned',
               price: Number(m.price || 0),
               addDays: Number(m.add_days || 0),
               detail: m.detail || ''
-            });
+            };
+            if (Array.isArray(m.specs) && m.specs.length > 0) {
+              modObj.specs = m.specs.slice();
+            } else if (localSpecsByModId[m.id]) {
+              modObj.specs = localSpecsByModId[m.id];
+            }
+            modsByConsole[m.console_id].push(modObj);
           });
         }
 
@@ -290,7 +314,7 @@
           mods: modsByConsole[c.id] || []
         }));
 
-        safeStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify({ families, catalog }));
+        safeStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify({ families, consoles: catalog }));
       }
 
       if (!tktRes.error && Array.isArray(tktRes.data)) {

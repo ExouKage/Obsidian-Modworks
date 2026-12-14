@@ -859,11 +859,14 @@
         const raw = safeStorage.getItem(CATALOG_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.families) && Array.isArray(parsed.consoles)) {
+          const parsedConsoles = Array.isArray(parsed?.consoles)
+            ? parsed.consoles
+            : (Array.isArray(parsed?.catalog) ? parsed.catalog : null);
+          if (parsed && Array.isArray(parsed.families) && parsedConsoles) {
             adminState.families = parsed.families.includes(DEFAULT_FILTER)
               ? [...parsed.families]
               : [...parsed.families, DEFAULT_FILTER];
-            adminState.catalog = backfillCatalogModSpecs(parsed.consoles);
+            adminState.catalog = backfillCatalogModSpecs(parsedConsoles);
             updateWorkbenchTabCounts();
             return;
           }
@@ -3350,13 +3353,20 @@
           if (eventType === 'DELETE' && oldTicket) {
             adminState.tickets = adminState.tickets.filter(t => t.id !== oldTicket.id);
           } else if (ticket) {
-            const idx = adminState.tickets.findIndex(t => t.id === ticket.id);
-            if (idx >= 0) adminState.tickets[idx] = ticket;
-            else adminState.tickets.unshift(ticket);
+            if (isConfirmationExpired(ticket)) {
+              adminState.tickets = adminState.tickets.filter(t => t.id !== ticket.id);
+              if (window.ObsidianDB && window.ObsidianDB.deleteTicket) {
+                window.ObsidianDB.deleteTicket(ticket.id);
+              }
+            } else {
+              const idx = adminState.tickets.findIndex(t => t.id === ticket.id);
+              if (idx >= 0) adminState.tickets[idx] = ticket;
+              else adminState.tickets.unshift(ticket);
+            }
           }
           safeStorage.setItem(STORAGE_KEY, JSON.stringify(adminState.tickets));
           updateWorkbenchTabCounts();
-          if (adminState.session && adminState.workbenchTab === 'tickets') {
+          if (adminState.session && (isAdminSession() ? adminState.workbenchTab === 'tickets' : adminState.userTab !== 'account')) {
             renderAdminDashboard();
           }
         });

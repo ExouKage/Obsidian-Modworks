@@ -778,13 +778,16 @@
         const raw = safeStorage.getItem(CATALOG_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.families) && Array.isArray(parsed.consoles)) {
+          const parsedConsoles = Array.isArray(parsed?.consoles)
+            ? parsed.consoles
+            : (Array.isArray(parsed?.catalog) ? parsed.catalog : null);
+          if (parsed && Array.isArray(parsed.families) && parsedConsoles) {
             const cleanedFamilies = parsed.families.filter(f => f && f.toLowerCase() !== 'all');
             if (!cleanedFamilies.includes(DEFAULT_FILTER)) {
               cleanedFamilies.push(DEFAULT_FILTER);
             }
             CONSOLE_FAMILIES = ['All', ...cleanedFamilies];
-            CONSOLE_CATALOG = backfillCatalogModSpecs(parsed.consoles);
+            CONSOLE_CATALOG = backfillCatalogModSpecs(parsedConsoles);
             normalizeCatalogFilters(CONSOLE_CATALOG);
             return;
           }
@@ -2373,9 +2376,16 @@
               showToast(`Ticket #${oldTicket.id} was deleted`, 'amber');
             }
           } else if (ticket) {
-            const idx = appState.tickets.findIndex(t => t.id === ticket.id);
-            if (idx >= 0) appState.tickets[idx] = ticket;
-            else appState.tickets.unshift(ticket);
+            if (isConfirmationExpired(ticket)) {
+              appState.tickets = appState.tickets.filter(t => t.id !== ticket.id);
+              if (window.ObsidianDB && window.ObsidianDB.deleteTicket) {
+                window.ObsidianDB.deleteTicket(ticket.id);
+              }
+            } else {
+              const idx = appState.tickets.findIndex(t => t.id === ticket.id);
+              if (idx >= 0) appState.tickets[idx] = ticket;
+              else appState.tickets.unshift(ticket);
+            }
           }
           safeStorage.setItem(STORAGE_KEY, JSON.stringify(appState.tickets));
           updateActiveBuildsBadge();
