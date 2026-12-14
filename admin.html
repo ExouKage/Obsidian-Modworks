@@ -159,13 +159,13 @@
               Forgot password?
             </button>
           </div>
-          <input
+          <div class="relative"><input
             type="password"
             id="loginPassword"
             required
             placeholder="••••••••"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B]"
-          />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
+          /><button type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
         </div>
 
         <div id="turnstileLoginMount" class="hidden"></div>
@@ -216,22 +216,22 @@
       <form id="passwordRecoveryBox" onsubmit="handlePasswordRecoverySubmit(event)" class="hidden mt-5 p-4 rounded-xl bg-[#111113] border border-emerald-500/40 space-y-3">
         <div class="font-mono text-xs font-semibold text-emerald-400">SET NEW PASSWORD</div>
         <p class="text-xs text-[#A1A1AA]">Enter a new password (minimum 8 characters) to complete your account recovery.</p>
-        <input
+        <div class="relative"><input
           type="password"
           id="recoveryNewPassword"
           required
           minlength="8"
           placeholder="New password (min 8 characters)"
-          class="w-full px-3 py-2 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] placeholder-[#52525B]"
-        />
-        <input
+          class="w-full px-3 py-2 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] placeholder-[#52525B] pr-10"
+        /><button type="button" onclick="togglePasswordVisibility('recoveryNewPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
+        <div class="relative"><input
           type="password"
           id="recoveryConfirmPassword"
           required
           minlength="8"
           placeholder="Confirm new password"
-          class="w-full px-3 py-2 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] placeholder-[#52525B]"
-        />
+          class="w-full px-3 py-2 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-xs text-[#F4F4F6] placeholder-[#52525B] pr-10"
+        /><button type="button" onclick="togglePasswordVisibility('recoveryConfirmPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
         <div id="recoveryErrorBox" class="hidden text-xs text-red-400"></div>
         <div id="recoverySuccessBox" class="hidden text-xs text-emerald-400"></div>
         <button
@@ -277,14 +277,14 @@
           <label for="registerPassword" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
             Password <span class="text-emerald-500">*</span>
           </label>
-          <input
+          <div class="relative"><input
             type="password"
             id="registerPassword"
             required
             minlength="8"
             placeholder="Minimum 8 characters"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B]"
-          />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
+          /><button type="button" onclick="togglePasswordVisibility('registerPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
         </div>
 
         <div id="turnstileRegisterMount" class="hidden"></div>
@@ -712,13 +712,13 @@
               <label for="accountEditPassword" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
                 New Password <span class="text-[#52525B]">(Optional)</span>
               </label>
-              <input
+              <div class="relative"><input
                 type="password"
                 id="accountEditPassword"
                 minlength="8"
                 placeholder="Leave blank to keep current (min 8 chars)"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B]"
-              />
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
+              /><button type="button" onclick="togglePasswordVisibility('accountEditPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
             </div>
 
             <div id="accountEditErrorBox" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400"></div>
@@ -914,7 +914,15 @@
           saveTicketsToStorage();
           safeStorage.setItem(INIT_FLAG_KEY, 'true');
         } else {
-          adminState.tickets = JSON.parse(raw);
+          const parsed = JSON.parse(raw);
+          const { activeTickets, scrappedIds } = pruneExpiredUnconfirmedTickets(Array.isArray(parsed) ? parsed : []);
+          adminState.tickets = activeTickets;
+          if (scrappedIds.length > 0) {
+            safeStorage.setItem(STORAGE_KEY, JSON.stringify(activeTickets));
+            if (window.ObsidianDB && window.ObsidianDB.deleteTicket) {
+              scrappedIds.forEach(id => window.ObsidianDB.deleteTicket(id));
+            }
+          }
         }
       } catch (err) {
         console.error('LocalStorage error:', err);
@@ -1736,6 +1744,21 @@
       }, 3200);
     }
 
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) {
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.setAttribute('title', show ? 'Hide password' : 'Show password');
+        btn.innerHTML = show
+          ? '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>'
+          : '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>';
+      }
+    }
+
     function isAdminSession() {
       return Boolean(adminState.session && adminState.session.role === 'admin');
     }
@@ -2258,6 +2281,15 @@
                   <span class="font-mono text-xs px-2.5 py-0.5 rounded-full border ${getStageBadgeClasses(ticket.status)}">
                     ${ticket.status}
                   </span>
+                  ${(() => {
+                    const exp = getConfirmationExpiryInfo(ticket);
+                    if (!exp || exp.isExpired) return '';
+                    const cls = exp.isUrgent
+                      ? 'bg-red-500/15 text-red-400 border-red-500/35'
+                      : 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+                    const txt = canEdit ? `Scrap in ${exp.label}` : `Confirm within ${exp.label} or scrapped`;
+                    return `<span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full border ${cls}">${txt}</span>`;
+                  })()}
                   <span class="font-mono text-xs text-[#A1A1AA]">• ${ticket.createdAt}</span>
                 </div>
 

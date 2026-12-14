@@ -575,6 +575,55 @@ const DEFAULT_CONSOLE_CATALOG = [
 
 const INITIAL_SEED_TICKETS = [];
 
+
+const UNCONFIRMED_SCRAP_MS = 7 * 24 * 60 * 60 * 1000;
+
+function getConfirmationExpiryInfo(ticket) {
+  if (!ticket || ticket.status !== 'Awaiting Email Confirmation' || ticket.confirmedAt) {
+    return null;
+  }
+  let createdMs = NaN;
+  if (Array.isArray(ticket.techNotesHistory) && ticket.techNotesHistory[0] && ticket.techNotesHistory[0].timestamp) {
+    createdMs = Date.parse(ticket.techNotesHistory[0].timestamp);
+  }
+  if (Number.isNaN(createdMs) && ticket.createdAt) {
+    createdMs = Date.parse(String(ticket.createdAt).includes('T') ? ticket.createdAt : `${ticket.createdAt}T00:00:00Z`);
+  }
+  if (Number.isNaN(createdMs)) return null;
+
+  const expiresAtMs = createdMs + UNCONFIRMED_SCRAP_MS;
+  const remainingMs = expiresAtMs - Date.now();
+  if (remainingMs <= 0) {
+    return { isExpired: true, remainingMs: 0, label: '0h left', isUrgent: true };
+  }
+  const days = Math.floor(remainingMs / 86400000);
+  const hours = Math.floor((remainingMs % 86400000) / 3600000);
+  const label = days >= 1 ? `${days}d ${hours}h left` : `${Math.max(1, hours)}h left`;
+  return {
+    isExpired: false,
+    remainingMs,
+    days,
+    hours,
+    label,
+    isUrgent: remainingMs < 24 * 3600 * 1000
+  };
+}
+
+function pruneExpiredUnconfirmedTickets(tickets) {
+  if (!Array.isArray(tickets)) return { activeTickets: [], scrappedIds: [] };
+  const activeTickets = [];
+  const scrappedIds = [];
+  tickets.forEach(t => {
+    const exp = getConfirmationExpiryInfo(t);
+    if (exp && exp.isExpired) {
+      if (t && t.id) scrappedIds.push(t.id);
+    } else {
+      activeTickets.push(t);
+    }
+  });
+  return { activeTickets, scrappedIds };
+}
+
 function backfillCatalogModSpecs(consoles) {
   if (!Array.isArray(consoles)) return consoles;
   const defaultSpecMap = {};
