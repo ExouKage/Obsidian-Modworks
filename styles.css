@@ -2,11 +2,15 @@
   color-scheme: dark;
 }
 
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   background-color: #111113;
   color: #F4F4F6;
   font-family: 'Inter', system-ui, sans-serif;
-  overflow-x: hidden;
 }
 
 /* Subtle Workshop Micro-Grid Background */

@@ -97,9 +97,9 @@
 
       <!-- Right Action: Portal Link -->
       <div class="flex items-center gap-2.5">
-        <span id="storefrontSessionPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#141417] border border-[#2A2A30] font-mono text-[11px] text-[#A1A1AA]">
+        <span id="storefrontSessionPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#141417] border border-[#2A2A30] font-mono text-[11px] text-[#A1A1AA] max-w-[220px]">
           <span id="storefrontSessionDot" class="w-1.5 h-1.5 rounded-full bg-[#52525B]"></span>
-          <span id="storefrontSessionLabel">GUEST</span>
+          <span id="storefrontSessionLabel" class="truncate">GUEST</span>
         </span>
         <a
           href="admin.html"
@@ -882,7 +882,6 @@
         if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full bg-[#52525B] shrink-0';
         if (toggleLabel) toggleLabel.textContent = 'Log In';
         if (toggleDot) toggleDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        pill.classList.remove('hidden');
         if (guestNotice) guestNotice.classList.remove('hidden');
         return;
       }
@@ -900,7 +899,6 @@
       if (mDot) mDot.className = dotCls;
       if (toggleLabel) toggleLabel.textContent = role === 'admin' ? 'Admin Page' : 'Commissions';
       if (toggleDot) toggleDot.className = role === 'admin' ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-emerald-500';
-      pill.classList.remove('hidden');
       if (guestNotice) guestNotice.classList.add('hidden');
 
       // Pre-fill empty checkout fields for signed-in Normal Users so new tickets link to their account

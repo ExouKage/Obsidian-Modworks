@@ -77,9 +77,9 @@
       </a>
 
       <div class="flex items-center gap-2.5">
-        <div id="sessionBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#141417] border border-[#2A2A30] font-mono text-xs text-[#A1A1AA]">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="sessionUserLabel">GUEST</span>
+        <div id="sessionBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-[#141417] border border-[#2A2A30] font-mono text-xs text-[#A1A1AA] max-w-[230px]">
+          <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+          <span id="sessionUserLabel" class="truncate">GUEST</span>
         </div>
 
         <button
@@ -321,7 +321,7 @@
         </p>
       </div>
 
-      <div id="adminActionsGroup" class="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
+      <div id="adminActionsGroup" class="flex flex-col items-start lg:items-end gap-2.5 w-full md:w-auto max-w-full">
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- Live System Status Pill + Pre-Flight Popover -->
           <div class="relative shrink-0">
@@ -335,12 +335,12 @@
               <span class="w-2 h-2 rounded-full bg-amber-500"></span>
               <span>DB: LOCAL DEMO</span>
             </button>
-            <div id="preflightPopover" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-4 shadow-2xl z-40 text-xs space-y-2.5">
+            <div id="preflightPopover" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-4 shadow-2xl z-40 text-xs space-y-2.5">
               <!-- Populated via JS -->
             </div>
           </div>
           <!-- Admin Workbench Mode Switcher (Build Queue vs. Catalog & Filter Studio) -->
-          <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-[#141417] border border-[#2A2A30] shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#141417] border border-[#2A2A30] max-w-full">
             <button
               type="button"
               id="adminTabTicketsBtn"
@@ -1340,6 +1340,7 @@
         loginGate.classList.remove('hidden');
         contentView.classList.add('hidden');
         sessionBadge.classList.add('hidden');
+        sessionBadge.classList.remove('sm:flex');
         if (sessionLabel) sessionLabel.textContent = 'GUEST';
         logoutBtn.classList.add('hidden');
         if (typeof syncStorefrontSessionBadge === 'function') syncStorefrontSessionBadge();
@@ -1348,7 +1349,7 @@
 
       loginGate.classList.add('hidden');
       contentView.classList.remove('hidden');
-      sessionBadge.classList.remove('hidden');
+      sessionBadge.classList.add('sm:flex');
       logoutBtn.classList.remove('hidden');
 
       const isAdmin = adminState.session.role === 'admin';
