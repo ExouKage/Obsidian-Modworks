@@ -137,25 +137,6 @@
         </button>
       </div>
 
-      <!-- Role Selector Pills -->
-      <div id="roleSelectorPills" class="grid grid-cols-2 gap-2 mt-3 p-1 rounded-xl bg-[#111113] border border-[#2A2A30]">
-        <button
-          type="button"
-          id="roleTabUser"
-          onclick="selectLoginRoleTab('user')"
-          class="py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer bg-emerald-500/15 text-emerald-400 border border-emerald-500/40"
-        >
-          Normal User
-        </button>
-        <button
-          type="button"
-          id="roleTabAdmin"
-          onclick="selectLoginRoleTab('admin')"
-          class="py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6] border border-transparent"
-        >
-          Admin / Tech
-        </button>
-      </div>
 
       <!-- Login Form -->
       <form id="portalLoginForm" onsubmit="handlePortalLogin(event)" class="mt-5 space-y-4">
@@ -167,7 +148,7 @@
             type="text"
             id="loginUsername"
             required
-            placeholder="user@obsidian.local"
+            placeholder="you@example.com"
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B]"
           />
         </div>
@@ -326,33 +307,7 @@
         </button>
       </form>
 
-      <!-- One-Click Demo Credential Fillers -->
-      <div class="mt-6 pt-5 border-t border-[#2A2A30] space-y-2.5">
-        <div class="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-          Demo Accounts (Click to Autofill)
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-          <button
-            type="button"
-            onclick="autofillDemoAccount('user')"
-            class="p-2.5 rounded-xl bg-[#111113] hover:bg-[#16161A] border border-[#2A2A30] text-left transition-colors cursor-pointer"
-          >
-            <div class="text-emerald-400 font-semibold">Normal User</div>
-            <div class="text-[11px] text-[#A1A1AA] truncate">user@obsidian.local</div>
-            <div class="text-[10px] text-[#52525B] mt-0.5">Pass: user123</div>
-          </button>
 
-          <button
-            type="button"
-            onclick="autofillDemoAccount('admin')"
-            class="p-2.5 rounded-xl bg-[#111113] hover:bg-[#16161A] border border-[#2A2A30] text-left transition-colors cursor-pointer"
-          >
-            <div class="text-amber-400 font-semibold">Admin / Tech</div>
-            <div class="text-[11px] text-[#A1A1AA] truncate">admin@obsidian.local</div>
-            <div class="text-[10px] text-[#52525B] mt-0.5">Pass: admin123</div>
-          </button>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -874,7 +829,6 @@
     // ---------------------------------------------------------
     let adminState = {
       session: null,
-      loginRoleTab: 'user',
       workbenchTab: 'tickets',
       tickets: [],
       adminFilter: 'All',
@@ -1026,10 +980,8 @@
       const box = document.getElementById('passwordRecoveryBox');
       const loginForm = document.getElementById('portalLoginForm');
       const regForm = document.getElementById('portalRegisterForm');
-      const rolePills = document.getElementById('roleSelectorPills');
       if (loginForm) loginForm.classList.add('hidden');
       if (regForm) regForm.classList.add('hidden');
-      if (rolePills) rolePills.classList.add('hidden');
       if (box) box.classList.remove('hidden');
     }
 
@@ -1137,30 +1089,7 @@
       status.classList.remove('hidden');
     }
 
-    function selectLoginRoleTab(role) {
-      adminState.loginRoleTab = role;
-      const tabUser = document.getElementById('roleTabUser');
-      const tabAdmin = document.getElementById('roleTabAdmin');
-      const userInput = document.getElementById('loginUsername');
-      const passInput = document.getElementById('loginPassword');
-      const errBox = document.getElementById('loginErrorBox');
 
-      errBox.classList.add('hidden');
-
-      if (role === 'admin') {
-        tabAdmin.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer bg-amber-500/15 text-amber-400 border border-amber-500/40';
-        tabUser.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6] border border-transparent';
-        userInput.placeholder = 'admin@obsidian.local';
-        passInput.value = '';
-        userInput.value = '';
-      } else {
-        tabUser.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
-        tabAdmin.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6] border border-transparent';
-        userInput.placeholder = 'user@obsidian.local';
-        passInput.value = '';
-        userInput.value = '';
-      }
-    }
 
 
     let authTurnstileLoginToken = null;
@@ -1206,7 +1135,6 @@
     function selectAuthMode(mode) {
       const loginTab = document.getElementById('authModeLoginBtn');
       const regTab = document.getElementById('authModeRegisterBtn');
-      const rolePills = document.getElementById('roleSelectorPills');
       const loginForm = document.getElementById('portalLoginForm');
       const regForm = document.getElementById('portalRegisterForm');
       const loginErr = document.getElementById('loginErrorBox');
@@ -1218,13 +1146,11 @@
       if (mode === 'register') {
         regTab.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
         loginTab.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6] border border-transparent';
-        if (rolePills) rolePills.classList.add('hidden');
         if (loginForm) loginForm.classList.add('hidden');
         if (regForm) regForm.classList.remove('hidden');
       } else {
         loginTab.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer bg-[#1A1A1E] text-[#F4F4F6] border border-[#2A2A30]';
         regTab.className = 'py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer text-[#A1A1AA] hover:text-[#F4F4F6] border border-transparent';
-        if (rolePills) rolePills.classList.remove('hidden');
         if (loginForm) loginForm.classList.remove('hidden');
         if (regForm) regForm.classList.add('hidden');
       }
@@ -1327,14 +1253,7 @@
       selectAuthMode('register');
     }
 
-    function autofillDemoAccount(role) {
-      const account = PORTAL_USERS.find(u => u.role === role);
-      if (!account) return;
-      selectLoginRoleTab(role);
-      document.getElementById('loginUsername').value = account.username;
-      document.getElementById('loginPassword').value = account.password;
-      document.getElementById('loginErrorBox').classList.add('hidden');
-    }
+
 
     async function handlePortalLogin(event) {
       event.preventDefault();
@@ -1367,7 +1286,7 @@
       });
 
       if (!matched) {
-        errBox.textContent = 'Invalid credentials. Use the Normal User or Admin demo accounts below.';
+        errBox.textContent = 'Invalid email or password. Please check your credentials and try again.';
         errBox.classList.remove('hidden');
         return;
       }
