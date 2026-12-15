@@ -213,9 +213,26 @@
     });
   }
 
-  async function updateAccount({ displayName, email, password }) {
+  async function updateAccount({ displayName, email, password, oldPassword, captchaToken }) {
     const client = getClient();
     if (!client) return { error: 'Supabase not configured' };
+
+    if (password) {
+      if (!oldPassword) {
+        return { error: 'Current (old) password is required to set a new password.' };
+      }
+      const { data: userData, error: userErr } = await client.auth.getUser();
+      const currentEmail = userData?.user?.email;
+      if (userErr || !currentEmail) {
+        return { error: 'Unable to verify your current session. Please sign in again.' };
+      }
+      const verifyPayload = { email: currentEmail, password: oldPassword };
+      if (captchaToken) verifyPayload.options = { captchaToken };
+      const { error: verifyErr } = await client.auth.signInWithPassword(verifyPayload);
+      if (verifyErr) {
+        return { error: 'Current (old) password is incorrect.' };
+      }
+    }
 
     const updates = { data: { display_name: displayName } };
     if (email) updates.email = email;

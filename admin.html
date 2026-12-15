@@ -168,7 +168,7 @@
           /><button type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
         </div>
 
-        <div id="turnstileLoginMount" class="hidden"></div>
+        <div id="turnstileLoginMount" class="hidden flex justify-center"></div>
 
         <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400"></div>
 
@@ -287,7 +287,7 @@
           /><button type="button" onclick="togglePasswordVisibility('registerPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
         </div>
 
-        <div id="turnstileRegisterMount" class="hidden"></div>
+        <div id="turnstileRegisterMount" class="hidden flex justify-center"></div>
 
         <div id="registerErrorBox" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400"></div>
         <div id="registerSuccessBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-400 leading-relaxed"></div>
@@ -708,17 +708,52 @@
               </div>
             </div>
 
-            <div>
-              <label for="accountEditPassword" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
-                New Password <span class="text-[#52525B]">(Optional)</span>
-              </label>
-              <div class="relative"><input
-                type="password"
-                id="accountEditPassword"
-                minlength="8"
-                placeholder="Leave blank to keep current (min 8 chars)"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
-              /><button type="button" onclick="togglePasswordVisibility('accountEditPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
+            <div class="pt-2 border-t border-[#2A2A30]/70 space-y-4">
+              <div class="text-xs font-mono uppercase text-[#A1A1AA]">
+                Change Password <span class="text-[#52525B]">(Optional — leave all blank to keep current)</span>
+              </div>
+
+              <div>
+                <label for="accountEditOldPassword" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
+                  Current Password
+                </label>
+                <div class="relative"><input
+                  type="password"
+                  id="accountEditOldPassword"
+                  placeholder="Enter your current password"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
+                /><button type="button" onclick="togglePasswordVisibility('accountEditOldPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="accountEditPassword" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
+                    New Password
+                  </label>
+                  <div class="relative"><input
+                    type="password"
+                    id="accountEditPassword"
+                    minlength="8"
+                    placeholder="Min 8 characters"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
+                  /><button type="button" onclick="togglePasswordVisibility('accountEditPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
+                </div>
+
+                <div>
+                  <label for="accountEditConfirmPassword" class="block text-xs font-mono uppercase text-[#A1A1AA] mb-1.5">
+                    Confirm New Password
+                  </label>
+                  <div class="relative"><input
+                    type="password"
+                    id="accountEditConfirmPassword"
+                    minlength="8"
+                    placeholder="Re-enter new password"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#111113] border border-[#2A2A30] focus:border-emerald-500 focus:outline-none text-sm text-[#F4F4F6] placeholder-[#52525B] pr-10"
+                  /><button type="button" onclick="togglePasswordVisibility('accountEditConfirmPassword', this)" aria-label="Show password" title="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button></div>
+                </div>
+              </div>
+
+              <div id="turnstileAccountMount" class="hidden flex justify-center"></div>
             </div>
 
             <div id="accountEditErrorBox" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400"></div>
@@ -1113,6 +1148,7 @@
 
     let authTurnstileLoginToken = null;
     let authTurnstileRegisterToken = null;
+    let authTurnstileAccountToken = null;
 
     function initAuthTurnstileWidgets() {
       if (!window.ObsidianDB || !window.ObsidianDB.getTurnstileSiteKey) return;
@@ -1121,6 +1157,7 @@
 
       const loginMount = document.getElementById('turnstileLoginMount');
       const regMount = document.getElementById('turnstileRegisterMount');
+      const acctMount = document.getElementById('turnstileAccountMount');
 
       const tryRender = () => {
         if (window.turnstile && typeof window.turnstile.render === 'function') {
@@ -1142,6 +1179,16 @@
               theme: 'dark',
               callback: (t) => { authTurnstileRegisterToken = t; },
               'expired-callback': () => { authTurnstileRegisterToken = null; }
+            });
+          }
+          if (acctMount && !acctMount.dataset.rendered) {
+            acctMount.classList.remove('hidden');
+            acctMount.dataset.rendered = '1';
+            window.turnstile.render(acctMount, {
+              sitekey: siteKey,
+              theme: 'dark',
+              callback: (t) => { authTurnstileAccountToken = t; },
+              'expired-callback': () => { authTurnstileAccountToken = null; }
             });
           }
         } else {
@@ -1444,7 +1491,9 @@
 
       const nameInput = document.getElementById('accountEditDisplayName');
       const emailInput = document.getElementById('accountEditEmail');
+      const oldPassInput = document.getElementById('accountEditOldPassword');
       const passInput = document.getElementById('accountEditPassword');
+      const confirmPassInput = document.getElementById('accountEditConfirmPassword');
       const errBox = document.getElementById('accountEditErrorBox');
       const okBox = document.getElementById('accountEditSuccessBox');
       const delErrBox = document.getElementById('deleteAccountErrorBox');
@@ -1454,7 +1503,9 @@
 
       if (nameInput) nameInput.value = getCleanSessionDisplayName(session);
       if (emailInput) emailInput.value = session.username || '';
+      if (oldPassInput) oldPassInput.value = '';
       if (passInput) passInput.value = '';
+      if (confirmPassInput) confirmPassInput.value = '';
       if (errBox) errBox.classList.add('hidden');
       if (okBox) okBox.classList.add('hidden');
       if (delErrBox) delErrBox.classList.add('hidden');
@@ -1464,7 +1515,9 @@
       if (demoNotice) demoNotice.classList.toggle('hidden', !isDemo);
       if (nameInput) nameInput.disabled = isDemo;
       if (emailInput) emailInput.disabled = isDemo;
+      if (oldPassInput) oldPassInput.disabled = isDemo;
       if (passInput) passInput.disabled = isDemo;
+      if (confirmPassInput) confirmPassInput.disabled = isDemo;
       if (saveBtn) {
         saveBtn.disabled = isDemo;
         saveBtn.classList.toggle('opacity-50', isDemo);
@@ -1495,7 +1548,10 @@
 
       const newDisplayName = document.getElementById('accountEditDisplayName').value.trim();
       const newEmail = document.getElementById('accountEditEmail').value.trim();
+      const oldPassword = document.getElementById('accountEditOldPassword').value;
       const newPassword = document.getElementById('accountEditPassword').value;
+      const confirmPassword = document.getElementById('accountEditConfirmPassword').value;
+      const wantsPasswordChange = Boolean(oldPassword || newPassword || confirmPassword);
 
       if (!newDisplayName || !newEmail) {
         errBox.textContent = 'Customer name and email address are required.';
@@ -1509,17 +1565,36 @@
         return;
       }
 
-      if (newPassword && newPassword.length < 8) {
-        errBox.textContent = 'New password must be at least 8 characters.';
-        errBox.classList.remove('hidden');
-        return;
+      if (wantsPasswordChange) {
+        if (!oldPassword) {
+          errBox.textContent = 'Please enter your current (old) password to change your password.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!newPassword || newPassword.length < 8) {
+          errBox.textContent = 'New password must be at least 8 characters.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          errBox.textContent = 'New password and confirmation do not match.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (oldPassword === newPassword) {
+          errBox.textContent = 'New password must be different from your current password.';
+          errBox.classList.remove('hidden');
+          return;
+        }
       }
 
       if (session.isSupabaseAuth && window.ObsidianDB && window.ObsidianDB.isEnabled()) {
         window.ObsidianDB.updateAccount({
           displayName: newDisplayName,
           email: newEmail,
-          password: newPassword || undefined
+          password: wantsPasswordChange ? newPassword : undefined,
+          oldPassword: wantsPasswordChange ? oldPassword : undefined,
+          captchaToken: authTurnstileAccountToken
         }).then(res => {
           if (res.error) {
             errBox.textContent = res.error;
@@ -1534,7 +1609,9 @@
           const sessionLabel = document.getElementById('sessionUserLabel');
           if (sessionLabel) sessionLabel.textContent = `USER // ${newEmail}`;
           if (typeof syncStorefrontSessionBadge === 'function') syncStorefrontSessionBadge();
+          document.getElementById('accountEditOldPassword').value = '';
           document.getElementById('accountEditPassword').value = '';
+          document.getElementById('accountEditConfirmPassword').value = '';
           okBox.textContent = 'Account details updated in Supabase.';
           okBox.classList.remove('hidden');
           showToast('Account details updated', 'emerald');
@@ -1566,9 +1643,15 @@
         return;
       }
 
+      if (wantsPasswordChange && registered[idx].password !== oldPassword) {
+        errBox.textContent = 'Current (old) password is incorrect.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
       registered[idx].displayName = newDisplayName;
       registered[idx].username = newEmail;
-      if (newPassword) {
+      if (wantsPasswordChange) {
         registered[idx].password = newPassword;
       }
       saveRegisteredUsers(registered);
@@ -1604,7 +1687,9 @@
       if (sessionLabel) sessionLabel.textContent = `USER // ${newEmail}`;
       if (typeof syncStorefrontSessionBadge === 'function') syncStorefrontSessionBadge();
       updateWorkbenchTabCounts();
+      document.getElementById('accountEditOldPassword').value = '';
       document.getElementById('accountEditPassword').value = '';
+      document.getElementById('accountEditConfirmPassword').value = '';
 
       okBox.textContent = 'Account details updated successfully.';
       okBox.classList.remove('hidden');
