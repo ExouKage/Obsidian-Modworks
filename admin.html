@@ -2007,6 +2007,123 @@
       window.print();
     }
 
+
+    let portalEditingModsTicketId = null;
+    let portalEditingModsSelectedIds = new Set();
+
+    function findPortalCatalogConsoleForTicket(ticket) {
+      if (!ticket) return null;
+      const cat = Array.isArray(adminState.catalog) ? adminState.catalog : [];
+      return cat.find(c => c.id === ticket.consoleId)
+        || cat.find(c => String(c.name || '').toLowerCase() === String(ticket.consoleName || '').toLowerCase())
+        || null;
+    }
+
+    function openPortalEditModsModal(ticketId) {
+      const ticket = adminState.tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      if (ticket.status !== 'Awaiting Email Confirmation' && ticket.status !== 'Parts Sourcing') {
+        showToast('Mod list is locked once Soldering & Assembly begins.', 'amber');
+        return;
+      }
+      const consoleItem = findPortalCatalogConsoleForTicket(ticket);
+      if (!consoleItem || !Array.isArray(consoleItem.mods) || consoleItem.mods.length === 0) {
+        showToast('No configurable upgrades found for this console in the catalog.', 'amber');
+        return;
+      }
+      portalEditingModsTicketId = ticket.id;
+      portalEditingModsSelectedIds = new Set((ticket.mods || []).map(m => m.id));
+      document.getElementById('portalEditModsModalTitle').textContent = `Edit Mods for #${ticket.id}`;
+      document.getElementById('portalEditModsConsoleSummary').textContent = `${ticket.consoleName} • Base Chassis $${ticket.basePrice}`;
+      renderPortalEditModsList(consoleItem, ticket);
+      document.getElementById('portalEditTicketModsModal')?.classList.remove('hidden');
+    }
+
+    function closePortalEditModsModal() {
+      portalEditingModsTicketId = null;
+      document.getElementById('portalEditTicketModsModal')?.classList.add('hidden');
+    }
+
+    function togglePortalEditModOption(modId) {
+      if (portalEditingModsSelectedIds.has(modId)) {
+        portalEditingModsSelectedIds.delete(modId);
+      } else {
+        portalEditingModsSelectedIds.add(modId);
+      }
+      const ticket = adminState.tickets.find(t => t.id === portalEditingModsTicketId);
+      const consoleItem = findPortalCatalogConsoleForTicket(ticket);
+      if (ticket && consoleItem) renderPortalEditModsList(consoleItem, ticket);
+    }
+
+    function renderPortalEditModsList(consoleItem, ticket) {
+      const listEl = document.getElementById('portalEditModsCheckboxesList');
+      if (!listEl) return;
+      listEl.innerHTML = consoleItem.mods.map(mod => {
+        const checked = portalEditingModsSelectedIds.has(mod.id);
+        return `
+          <label class="flex items-start justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+            checked ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#111113] border-[#2A2A30] hover:border-[#3F3F46]'
+          }">
+            <span class="flex items-start gap-2.5">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePortalEditModOption('${mod.id}')" class="mt-0.5 accent-emerald-500 cursor-pointer" />
+              <span>
+                <span class="block text-xs font-semibold text-[#F4F4F6]">${mod.name}</span>
+                <span class="block text-[11px] text-[#A1A1AA]">${mod.category || 'Upgrade'} • +${mod.addDays}d</span>
+              </span>
+            </span>
+            <span class="font-mono text-xs font-bold text-emerald-400 shrink-0">+$${mod.price}</span>
+          </label>
+        `;
+      }).join('');
+
+      const chosenMods = consoleItem.mods.filter(m => portalEditingModsSelectedIds.has(m.id));
+      const modsSum = chosenMods.reduce((s, m) => s + Number(m.price || 0), 0);
+      const daysSum = chosenMods.reduce((s, m) => s + Number(m.addDays || 0), 0);
+      const baseDays = Number(consoleItem.baseDays || 1);
+      document.getElementById('portalEditModsLiveTotal').textContent = `$${Number(ticket.basePrice || 0) + modsSum}`;
+      document.getElementById('portalEditModsLiveDays').textContent = `${baseDays + daysSum} business days`;
+    }
+
+    async function savePortalTicketModsUpdate() {
+      const ticket = adminState.tickets.find(t => t.id === portalEditingModsTicketId);
+      const consoleItem = findPortalCatalogConsoleForTicket(ticket);
+      if (!ticket || !consoleItem) return;
+
+      const chosenMods = consoleItem.mods
+        .filter(m => portalEditingModsSelectedIds.has(m.id))
+        .map(m => ({ id: m.id, name: m.name, price: Number(m.price || 0), addDays: Number(m.addDays || 0) }));
+      const modsSum = chosenMods.reduce((s, m) => s + m.price, 0);
+      const daysSum = chosenMods.reduce((s, m) => s + m.addDays, 0);
+      const baseDays = Number(consoleItem.baseDays || 1);
+
+      ticket.mods = chosenMods;
+      ticket.totalPrice = Number(ticket.basePrice || 0) + modsSum;
+      ticket.turnaroundDays = Math.max(1, baseDays + daysSum);
+
+      const history = getTicketNoteHistory(ticket);
+      const updateNote = `Customer updated mod list (${chosenMods.length} upgrade${chosenMods.length === 1 ? '' : 's'}, $${ticket.totalPrice} total).`;
+      history.push({ note: updateNote, stage: ticket.status, timestamp: new Date().toISOString() });
+      ticket.techNotesHistory = history;
+      ticket.techNote = updateNote;
+
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(adminState.tickets));
+      updateWorkbenchTabCounts();
+
+      if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
+        const res = await window.ObsidianDB.updateTicketMods(ticket, ticket.contact);
+        if (res && res.error) {
+          showToast(`Saved locally, but cloud sync failed: ${res.error}`, 'amber');
+        } else {
+          showToast(`Updated mod list for #${ticket.id} ($${ticket.totalPrice})`, 'emerald');
+        }
+      } else {
+        showToast(`Updated mod list for #${ticket.id} ($${ticket.totalPrice})`, 'emerald');
+      }
+
+      closePortalEditModsModal();
+      renderAdminDashboard();
+    }
+
     function requestCustomerCancelOrder(ticketId) {
       const ticket = adminState.tickets.find(t => t.id === ticketId);
       if (!ticket || ticket.status !== 'Awaiting Email Confirmation') return;
@@ -2465,6 +2582,15 @@
                     >
                       Print Receipt
                     </button>
+                    ${(ticket.status === 'Awaiting Email Confirmation' || ticket.status === 'Parts Sourcing') ? `
+                      <button
+                        type="button"
+                        onclick="openPortalEditModsModal('${ticket.id}')"
+                        class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/35 font-mono text-xs transition-colors cursor-pointer"
+                      >
+                        Edit Mod List
+                      </button>
+                    ` : ''}
                     ${ticket.status === 'Awaiting Email Confirmation' && window.ObsidianDB && window.ObsidianDB.isEnabled() ? `
                       <button
                         type="button"
@@ -3561,6 +3687,41 @@
       });
     });
   </script>
+
+  <!-- Edit Ticket Mod List Modal (Customer Portal) -->
+  <div id="portalEditTicketModsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-[#111113] border-b border-[#2A2A30] flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-wider text-emerald-400">// UPDATE MOD LIST</div>
+          <h3 id="portalEditModsModalTitle" class="text-base font-bold text-[#F4F4F6] mt-0.5">Edit Hardware Upgrades</h3>
+        </div>
+        <button type="button" onclick="closePortalEditModsModal()" class="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#222228] cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="portalEditModsConsoleSummary" class="text-xs font-mono text-[#A1A1AA]"></div>
+        <div id="portalEditModsCheckboxesList" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
+        <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-3.5 flex items-center justify-between text-xs font-mono">
+          <div>
+            <span class="text-[#A1A1AA]">Updated Total:</span>
+            <span id="portalEditModsLiveTotal" class="ml-1.5 text-base font-bold text-emerald-400">$0</span>
+          </div>
+          <div>
+            <span class="text-[#A1A1AA]">Est. Turnaround:</span>
+            <span id="portalEditModsLiveDays" class="ml-1.5 font-semibold text-amber-400">1d</span>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-[#111113] border-t border-[#2A2A30] flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closePortalEditModsModal()" class="px-4 py-2 rounded-xl bg-[#1A1A1E] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] border border-[#2A2A30] cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="savePortalTicketModsUpdate()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-bold text-xs cursor-pointer">
+          Save Updated Mods
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Printable Build Receipt / Quote Sheet (visible only when printing) -->
   <div id="printableReceiptSheet" class="hidden" aria-hidden="true"></div>

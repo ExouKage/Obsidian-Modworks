@@ -354,7 +354,7 @@
               </div>
 
               <!-- Live Cloudflare Turnstile Container (auto-shown when turnstileSiteKey is configured) -->
-              <div id="turnstileCheckoutMount" class="hidden"></div>
+              <div id="turnstileCheckoutMount" class="hidden flex justify-center"></div>
 
               <!-- Fallback "I'm not a robot" CAPTCHA Widget (used when Turnstile key is not yet set) -->
               <div id="captchaWidgetBox" class="rounded-xl bg-[#111113] border border-[#2A2A30] px-3.5 py-3 flex items-center justify-between gap-3">
@@ -555,7 +555,17 @@
           <!-- Build Specs + Technician Note -->
           <div class="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h4 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] mb-3">Hardware Specification</h4>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h4 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">Hardware Specification</h4>
+                <button
+                  type="button"
+                  id="trackEditModsBtn"
+                  onclick="openEditTicketModsModal()"
+                  class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/35 font-mono text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  Edit Mod List
+                </button>
+              </div>
               <ul id="trackResModsList" class="space-y-2 text-sm">
                 <!-- Populated via JS -->
               </ul>
@@ -678,7 +688,7 @@
           <div class="lg:col-span-6">
             <div class="mb-6">
               <span class="font-mono text-xs uppercase tracking-widest text-amber-400">// STUDIO FAQ</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Commission Questions</h2>
+              <h2 class="text-2xl sm:text-3xl font-bold text-[#F4F4F6] mt-1">Studio &amp; Build Guide</h2>
             </div>
 
             <div class="space-y-3" id="faqAccordion">
@@ -718,7 +728,44 @@
                   <span id="faqIcon3" class="font-mono text-emerald-400 text-lg leading-none">+</span>
                 </button>
                 <div id="faqBody3" class="hidden px-5 pb-4 text-xs text-[#A1A1AA] leading-relaxed border-t border-[#2A2A30]/70 pt-3">
-                  Yes—while your ticket is in "Parts Sourcing", our bench technicians can add or swap upgrades before soldering begins. Sign in to the User &amp; Admin Portal to review your active queue.
+                  Yes—while your ticket is in "Awaiting Email Confirmation" or "Parts Sourcing", click "Edit Mod List" in the Build Tracker or your Customer Portal to add or swap upgrades before soldering begins.
+                </div>
+              </div>
+            </div>
+
+            <!-- Studio Contact Information -->
+            <div id="studioContactCard" class="mt-6 rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// CONTACT INFORMATION</span>
+                  <h3 class="text-base font-bold text-[#F4F4F6] mt-0.5">Reach the Bench Team</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 font-mono text-[10px] text-emerald-400">
+                  DIRECT SUPPORT
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-3">
+                  <div class="font-mono text-[10px] uppercase text-[#A1A1AA]">Studio Email</div>
+                  <a href="mailto:exoukage@proton.me" class="mt-1 inline-block font-mono font-semibold text-emerald-400 hover:text-emerald-300 transition-colors break-all">
+                    exoukage@proton.me
+                  </a>
+                </div>
+                <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-3">
+                  <div class="font-mono text-[10px] uppercase text-[#A1A1AA]">Workbench Hours</div>
+                  <div class="mt-1 font-medium text-[#F4F4F6]">Mon – Sat • 9:00 AM – 6:00 PM EST</div>
+                </div>
+                <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-3">
+                  <div class="font-mono text-[10px] uppercase text-[#A1A1AA]">Studio Location</div>
+                  <div class="mt-1 font-medium text-[#F4F4F6]">Boston, Massachusetts</div>
+                </div>
+                <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-3">
+                  <div class="font-mono text-[10px] uppercase text-[#A1A1AA]">Ticket &amp; Order Help</div>
+                  <div class="mt-1 flex flex-wrap items-center gap-2 font-mono">
+                    <a href="#tracker" class="text-amber-400 hover:text-amber-300 transition-colors">Build Tracker</a>
+                    <span class="text-[#52525B]">•</span>
+                    <a href="admin.html" class="text-emerald-400 hover:text-emerald-300 transition-colors">Customer Portal</a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1969,6 +2016,126 @@
     }
 
 
+
+    let editingModsTicketId = null;
+    let editingModsSelectedIds = new Set();
+
+    function findCatalogConsoleForTicket(ticket) {
+      if (!ticket) return null;
+      return CONSOLE_CATALOG.find(c => c.id === ticket.consoleId)
+        || CONSOLE_CATALOG.find(c => String(c.name || '').toLowerCase() === String(ticket.consoleName || '').toLowerCase())
+        || null;
+    }
+
+    function openEditTicketModsModal(ticketId) {
+      const targetId = ticketId || appState.activeTrackedTicketId;
+      const ticket = appState.tickets.find(t => t.id === targetId);
+      if (!ticket) return;
+      if (ticket.status !== 'Awaiting Email Confirmation' && ticket.status !== 'Parts Sourcing') {
+        showToast('Mod list is locked once Soldering & Assembly begins.', 'amber');
+        return;
+      }
+      const consoleItem = findCatalogConsoleForTicket(ticket);
+      if (!consoleItem || !Array.isArray(consoleItem.mods) || consoleItem.mods.length === 0) {
+        showToast('No configurable upgrades found for this console in the catalog.', 'amber');
+        return;
+      }
+
+      editingModsTicketId = ticket.id;
+      editingModsSelectedIds = new Set((ticket.mods || []).map(m => m.id));
+
+      document.getElementById('editModsModalTitle').textContent = `Edit Mods for #${ticket.id}`;
+      document.getElementById('editModsConsoleSummary').textContent = `${ticket.consoleName} • Base Chassis $${ticket.basePrice}`;
+
+      renderEditModsModalList(consoleItem, ticket);
+      document.getElementById('editTicketModsModal')?.classList.remove('hidden');
+    }
+
+    function closeEditTicketModsModal() {
+      editingModsTicketId = null;
+      document.getElementById('editTicketModsModal')?.classList.add('hidden');
+    }
+
+    function toggleEditTicketModOption(modId) {
+      if (editingModsSelectedIds.has(modId)) {
+        editingModsSelectedIds.delete(modId);
+      } else {
+        editingModsSelectedIds.add(modId);
+      }
+      const ticket = appState.tickets.find(t => t.id === editingModsTicketId);
+      const consoleItem = findCatalogConsoleForTicket(ticket);
+      if (ticket && consoleItem) renderEditModsModalList(consoleItem, ticket);
+    }
+
+    function renderEditModsModalList(consoleItem, ticket) {
+      const listEl = document.getElementById('editModsCheckboxesList');
+      if (!listEl) return;
+      listEl.innerHTML = consoleItem.mods.map(mod => {
+        const checked = editingModsSelectedIds.has(mod.id);
+        return `
+          <label class="flex items-start justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+            checked ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#111113] border-[#2A2A30] hover:border-[#3F3F46]'
+          }">
+            <span class="flex items-start gap-2.5">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleEditTicketModOption('${mod.id}')" class="mt-0.5 accent-emerald-500 cursor-pointer" />
+              <span>
+                <span class="block text-xs font-semibold text-[#F4F4F6]">${mod.name}</span>
+                <span class="block text-[11px] text-[#A1A1AA]">${mod.category || 'Upgrade'} • +${mod.addDays}d</span>
+              </span>
+            </span>
+            <span class="font-mono text-xs font-bold text-emerald-400 shrink-0">+$${mod.price}</span>
+          </label>
+        `;
+      }).join('');
+
+      const chosenMods = consoleItem.mods.filter(m => editingModsSelectedIds.has(m.id));
+      const modsSum = chosenMods.reduce((s, m) => s + Number(m.price || 0), 0);
+      const daysSum = chosenMods.reduce((s, m) => s + Number(m.addDays || 0), 0);
+      const baseDays = Number(consoleItem.baseDays || 1);
+      document.getElementById('editModsLiveTotal').textContent = `$${Number(ticket.basePrice || 0) + modsSum}`;
+      document.getElementById('editModsLiveDays').textContent = `${baseDays + daysSum} business days`;
+    }
+
+    async function saveTicketModsUpdate() {
+      const ticket = appState.tickets.find(t => t.id === editingModsTicketId);
+      const consoleItem = findCatalogConsoleForTicket(ticket);
+      if (!ticket || !consoleItem) return;
+
+      const chosenMods = consoleItem.mods
+        .filter(m => editingModsSelectedIds.has(m.id))
+        .map(m => ({ id: m.id, name: m.name, price: Number(m.price || 0), addDays: Number(m.addDays || 0) }));
+      const modsSum = chosenMods.reduce((s, m) => s + m.price, 0);
+      const daysSum = chosenMods.reduce((s, m) => s + m.addDays, 0);
+      const baseDays = Number(consoleItem.baseDays || 1);
+
+      ticket.mods = chosenMods;
+      ticket.totalPrice = Number(ticket.basePrice || 0) + modsSum;
+      ticket.turnaroundDays = Math.max(1, baseDays + daysSum);
+
+      const history = getTicketNoteHistory(ticket);
+      const updateNote = `Customer updated mod list (${chosenMods.length} upgrade${chosenMods.length === 1 ? '' : 's'}, $${ticket.totalPrice} total).`;
+      history.push({ note: updateNote, stage: ticket.status, timestamp: new Date().toISOString() });
+      ticket.techNotesHistory = history;
+      ticket.techNote = updateNote;
+
+      saveTicketsToStorage();
+
+      if (window.ObsidianDB && window.ObsidianDB.isEnabled()) {
+        const contactInput = document.getElementById('trackEmailInput')?.value?.trim() || ticket.contact;
+        const res = await window.ObsidianDB.updateTicketMods(ticket, contactInput);
+        if (res && res.error) {
+          showToast(`Saved locally, but cloud sync failed: ${res.error}`, 'amber');
+        } else {
+          showToast(`Updated mod list for #${ticket.id} ($${ticket.totalPrice})`, 'emerald');
+        }
+      } else {
+        showToast(`Updated mod list for #${ticket.id} ($${ticket.totalPrice})`, 'emerald');
+      }
+
+      closeEditTicketModsModal();
+      inspectTicketById(ticket.id);
+    }
+
     function printTicketReceipt(ticketId) {
       const pool = appState.tickets;
       const ticket = pool.find(t => t && String(t.id).toUpperCase() === String(ticketId || '').toUpperCase());
@@ -2213,6 +2380,12 @@
           </div>
         `;
       }).join('');
+
+      const editModsBtn = document.getElementById('trackEditModsBtn');
+      if (editModsBtn) {
+        const canEditMods = ticket.status === 'Awaiting Email Confirmation' || ticket.status === 'Parts Sourcing';
+        editModsBtn.classList.toggle('hidden', !canEditMods);
+      }
 
       const modsListEl = document.getElementById('trackResModsList');
       const baseLine = `
@@ -2488,6 +2661,41 @@
     </div>
   </div>
 
+
+  <!-- Edit Ticket Mod List Modal (Storefront Tracker) -->
+  <div id="editTicketModsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#1A1A1E] border border-[#2A2A30] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-[#111113] border-b border-[#2A2A30] flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-wider text-emerald-400">// UPDATE MOD LIST</div>
+          <h3 id="editModsModalTitle" class="text-base font-bold text-[#F4F4F6] mt-0.5">Edit Hardware Upgrades</h3>
+        </div>
+        <button type="button" onclick="closeEditTicketModsModal()" class="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#222228] cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="editModsConsoleSummary" class="text-xs font-mono text-[#A1A1AA]"></div>
+        <div id="editModsCheckboxesList" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
+        <div class="rounded-xl bg-[#111113] border border-[#2A2A30] p-3.5 flex items-center justify-between text-xs font-mono">
+          <div>
+            <span class="text-[#A1A1AA]">Updated Total:</span>
+            <span id="editModsLiveTotal" class="ml-1.5 text-base font-bold text-emerald-400">$0</span>
+          </div>
+          <div>
+            <span class="text-[#A1A1AA]">Est. Turnaround:</span>
+            <span id="editModsLiveDays" class="ml-1.5 font-semibold text-amber-400">1d</span>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-[#111113] border-t border-[#2A2A30] flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeEditTicketModsModal()" class="px-4 py-2 rounded-xl bg-[#1A1A1E] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] border border-[#2A2A30] cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="saveEditModsBtn" onclick="saveTicketModsUpdate()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#111113] font-bold text-xs cursor-pointer">
+          Save Updated Mods
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Printable Build Receipt / Quote Sheet (visible only when printing) -->
   <div id="printableReceiptSheet" class="hidden" aria-hidden="true"></div>

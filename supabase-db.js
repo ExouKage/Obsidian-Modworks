@@ -361,6 +361,25 @@
     return mapRowToTicket(data[0]);
   }
 
+  async function updateTicketMods(ticket, contactEmail) {
+    const client = getClient();
+    if (!client || !ticket) return { error: 'Supabase is not connected yet.' };
+    const { data, error } = await client.rpc('update_ticket_mods', {
+      p_id: String(ticket.id || '').trim(),
+      p_contact: contactEmail ? String(contactEmail).trim() : (ticket.contact || null),
+      p_mods: Array.isArray(ticket.mods) ? ticket.mods : [],
+      p_total_price: Number(ticket.totalPrice || 0),
+      p_turnaround_days: Number(ticket.turnaroundDays || 1),
+      p_tech_note: String(ticket.techNote || ''),
+      p_tech_notes_history: Array.isArray(ticket.techNotesHistory) ? ticket.techNotesHistory : []
+    });
+    if (error) return { error: error.message };
+    if (Array.isArray(data) && data.length > 0) {
+      return { ok: true, ticket: mapRowToTicket(data[0]) };
+    }
+    return { ok: true, ticket };
+  }
+
   async function upsertTicket(ticket, turnstileToken) {
     const client = getClient();
     if (!client || !ticket) return { error: 'Supabase is not connected yet.' };
@@ -565,6 +584,7 @@
     deleteUser: async () => ({ skipped: true }),
     hydrateFromSupabase,
     trackTicket,
+    updateTicketMods,
     upsertTicket,
     syncAllTickets,
     deleteTicket,
